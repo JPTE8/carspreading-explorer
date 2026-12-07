@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Carspreading Explorer | Clean Cities</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="common.js"></script>
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+b { font-weight: 700; }
+.cc-top .cc-tag { color: var(--pink-ink); }
+
+
+/* ---------- workspace bar ---------- */
+.bar { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid var(--rule); }
+.bar .in { max-width: 1320px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: relative; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips .cc-chip { font-size: 13.5px; }
+.chips .cc-chip small { font-weight: 500; color: var(--ink-3); font-size: 11.5px; }
+.chips .cc-chip small.note { font-weight: 600; color: var(--pink-ink); }
+.bar .sp { flex: 1 1 auto; }
+.bar .cc-btn { padding: 7px 12px; font-size: 13px; }
+.cc-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.cc-btn[disabled]:hover { background: #fff; color: var(--navy); }
+.addpop { position: absolute; z-index: 60; top: calc(100% + 1px); left: 24px; width: 380px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid var(--navy); border-radius: 3px; padding: 14px; }
+.addpop h3 { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin: 14px 0 6px; }
+.sugg { display: flex; flex-wrap: wrap; gap: 6px; }
+.sugg button { border: 1px solid var(--rule); background: #fff; border-radius: 2px; padding: 5px 9px; font-size: 13px; font-weight: 500; cursor: pointer; transition: border-color var(--fast), background-color var(--fast); }
+.sugg button:hover { border-color: var(--navy); background: var(--wash); }
+.sugg button.more { border-style: dashed; color: var(--ink-2); }
+@media (pointer: coarse) {
+  .sugg button { min-height: 40px; padding: 8px 12px; }
+  .bar .cc-btn, .foot .cc-btn, .yearrow .play { min-height: 44px; }
+  .yearrow .play { width: 44px; }
+  .yearrow input[type=range] { height: 44px; }
+  .tabs [role="tab"] { min-height: 44px; }
+  .rail button { padding-top: 10px; padding-bottom: 10px; }
+}
+.status { font-size: 13px; color: var(--pink-ink); font-weight: 600; }
+
+/* ---------- workspace grid ---------- */
+.ws { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+.rail { border-right: 1px solid var(--rule); padding: 18px 0 40px; align-self: start; position: sticky; top: var(--barh, 56px); max-height: calc(100vh - var(--barh, 56px)); overflow-y: auto; }
+.rail .grp { padding: 10px 18px 12px 24px; }
+.rail .grp + .grp { border-top: 1px solid var(--rule); }
+.rail .gq { display: flex; gap: 8px; align-items: baseline; }
+.rail .gq .n { font: italic 700 20px/1 var(--display); color: var(--pink-ink); width: 14px; }
+.rail .gq h2 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.rail .gsub { font-size: 12px; color: var(--ink-3); margin: 2px 0 6px 22px; line-height: 1.4; }
+.rail ul { list-style: none; padding: 0; margin: 0 0 0 14px; }
+.rail button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 6px 8px; border-radius: 2px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: background-color var(--fast), color var(--fast); }
+.rail button:hover { background: var(--wash); color: var(--navy); }
+.rail button[aria-current="true"] { background: var(--navy); color: #fff; font-weight: 600; }
+.railsel { display: none; padding: 12px 16px 0; }
+.railsel label { font-size: 12px; font-weight: 600; color: var(--ink-3); display: block; margin-bottom: 4px; }
+.railsel select { width: 100%; padding: 10px 12px; border: 1px solid #b9c4d6; border-radius: 3px; background: #fff; font-size: 15px; font-weight: 600; }
+
+.main { padding: 22px 28px 40px; min-width: 0; }
+.crumb { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.answer { font-size: clamp(17px, 1.8vw, 21px); font-weight: 500; line-height: 1.45; margin: 6px 0 4px; max-width: 46em; letter-spacing: -.005em; }
+.answer b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.also { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.also span { display: inline-block; margin-right: 14px; }
+.also em.note { font-style: normal; font-weight: 600; color: var(--pink-ink); }
+.also i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.flags { margin-top: 10px; display: grid; gap: 6px; }
+
+.panel { margin-top: 16px; background: #fff; border: 1px solid var(--rule); border-radius: 2px; }
+.tabs { display: flex; align-items: flex-end; gap: 0; border-bottom: 1px solid var(--rule); padding: 0 16px; flex-wrap: wrap; }
+.tabs [role="tab"] { border: 0; background: transparent; padding: 12px 14px 10px; font-size: 14px; font-weight: 600; color: var(--ink-3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--fast), border-color var(--fast); }
+.tabs [role="tab"]:hover { color: var(--navy); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--navy); border-bottom-color: var(--navy); }
+.tabs .ttl { flex: 1 1 260px; padding: 12px 0 10px; font-size: 13px; color: var(--ink-2); text-align: right; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 12px 20px 0; font-size: 12.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .ln { width: 18px; height: 0; border-top: 3px solid var(--c); }
+.legend .ln.dash { border-top-style: dashed; border-top-width: 2px; }
+.legend .sw { width: 12px; height: 12px; background: var(--c); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 14px 20px 8px; }
+.stage.pic { grid-template-columns: minmax(0, 1fr) 280px; }
+.chart { min-width: 0; position: relative; }
+.chart .note { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+.minis { display: grid; gap: 18px 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.mini h4 { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.mini h4 i { width: 10px; height: 10px; background: var(--c); display: inline-block; }
+.mini h4 small { font-weight: 500; color: var(--ink-3); }
+.mini .empty { font-size: 13px; color: var(--ink-3); padding: 8px 0; }
+
+/* fuel comparison bars */
+.fuelgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 28px; }
+.fuelgrid h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.fuelgrid h4 small { font-weight: 500; color: var(--ink-3); }
+.fplace { font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 8px 0 3px; display: flex; gap: 6px; align-items: center; }
+.fplace i { width: 8px; height: 8px; background: var(--c); }
+.fplace .few { font-weight: 600; color: var(--pink-ink); font-size: 11px; }
+.frow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 74px; align-items: center; gap: 8px; font-size: 12px; height: 18px; }
+.frow .val { white-space: nowrap; }
+.frow .lab { color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frow .trk { height: 12px; background: var(--wash); position: relative; }
+.frow .trk div { position: absolute; inset: 0 auto 0 0; background: var(--c); transition: width 180ms ease-out; }
+.frow .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.frow.na .val { font-weight: 500; color: var(--ink-3); }
+
+/* side panels */
+.side { min-width: 0; border-left: 1px solid var(--rule); padding-left: 20px; }
+.side h3 { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+.side svg { display: block; width: 100%; height: auto; }
+.side .cap { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; margin-top: 6px; }
+.side .cap p + p { margin-top: 4px; }
+.side .key { font-size: 11.5px; color: var(--ink-3); margin: 4px 0 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.side .key span { display: inline-flex; align-items: center; gap: 5px; }
+.side .key i { width: 14px; height: 8px; border: 2px solid var(--c); }
+.side .key i.f { background: var(--c); }
+.side .key i.d { border-style: dashed; border-color: var(--navy); }
+.side .vlab { font-size: 11px; color: var(--ink-3); margin: 10px 0 2px; font-weight: 600; }
+.hvy { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+.hvy li { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.hvy li span:last-child { text-align: right; font-weight: 600; }
+.hvy .b { grid-column: 1 / -1; height: 4px; background: var(--wash); }
+.hvy .b div { height: 4px; background: var(--pink); }
+
+/* map */
+.mapwrap { position: relative; }
+.mapwrap svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.mapwrap path.lad { stroke: #fff; stroke-width: .4; cursor: pointer; transition: opacity var(--fast); }
+.mapwrap path.lad:hover { stroke: var(--navy); stroke-width: 1.2; }
+.mapwrap .lbl { font: 600 12px var(--body); fill: var(--navy); paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.maptools { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.dmrow { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 12px 16px 0; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.dmrow[hidden] { display: none; }
+.throw { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 560px) { .throw { grid-template-columns: 1fr 1fr; } .throw button:nth-child(3) { border-left: 0; } .throw button:nth-child(n+3) { border-top: 1px solid var(--rule); } }
+.th-all { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dmrow button { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; background: #fff; padding: 9px 14px; min-height: 48px; cursor: pointer; font-family: inherit; color: var(--ink-2); transition: background-color var(--fast), color var(--fast); }
+.dmrow button + button { border-left: 1px solid var(--rule); }
+.dmrow button b { font-size: 13.5px; font-weight: 700; }
+.dmrow button span { font-size: 12px; color: var(--ink-3); line-height: 1.3; }
+.dmrow button:hover { background: #f3f6fb; }
+.dmrow button[aria-checked="true"] { background: var(--navy); color: #fff; }
+.dmrow button[aria-checked="true"] span { color: #c9d6ea; }
+.dmrow button:focus-visible { outline: 2px solid var(--pink-ink, #b8329f); outline-offset: -3px; }
+@media (max-width: 560px) { .dmrow { margin: 10px 12px 0; } .dmrow button { padding: 8px 10px; } .dmrow button span { display: none; } }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 2px; }
+.seg button { border: 0; background: #fff; padding: 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background-color var(--fast), color var(--fast); }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.mlegend { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0; font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mlegend .t { width: 100%; font-weight: 600; margin-bottom: 4px; color: var(--navy); font-size: 12px; }
+.mlegend div.k { display: flex; flex-direction: column; gap: 3px; min-width: 58px; }
+.mlegend div.k i { height: 10px; background: var(--c); display: block; }
+.mlegend div.k.na { margin-left: 10px; min-width: 44px; }
+.tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--navy); border-radius: 2px; padding: 7px 10px; font-size: 12.5px; line-height: 1.35; white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }
+.tip b { display: block; }
+.tip small { color: var(--ink-3); }
+.maphint { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+
+/* slider + foot */
+.yearrow { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--rule); }
+.yearrow .play { width: 34px; height: 34px; padding: 0; justify-content: center; flex: none; }
+.yearrow input[type=range] { flex: 1 1 auto; accent-color: var(--navy); min-width: 0; }
+.yearrow output { min-width: 108px; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+.yearrow.off { color: var(--ink-3); }
+.yearrow.off output { font-weight: 500; font-size: 12.5px; min-width: 0; text-align: left; }
+.foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 20px 12px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); }
+.foot .cc-btn { padding: 6px 11px; font-size: 12.5px; }
+.method { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.method h2 { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+.tblnote { font-size: 12.5px; color: var(--ink-3); margin-top: 8px; }
+
+[hidden] { display: none !important; }
+
+/* ---------- header nav ---------- */
+.topnav { display: flex; gap: 2px; margin-left: auto; margin-right: 18px; }
+.topnav a { padding: 7px 12px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; transition: color var(--fast), border-color var(--fast); }
+.topnav a:hover { color: var(--navy); }
+.topnav a { white-space: nowrap; }
+@media (min-width: 641px) and (max-width: 1060px) { .cc-top .cc-tag { display: none; } }
+.topnav a[aria-current="page"] { color: var(--navy); border-bottom-color: var(--pink); }
+
+/* ---------- London hotspots ---------- */
+.prev { display: inline-block; margin-left: 4px; padding: 1px 6px; border: 1px solid currentColor; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; vertical-align: 1px; }
+.hot-head .preview-note { margin-top: 8px; font-size: 14px; max-width: 70ch; opacity: .92; }
+.hot-head { background: var(--grad); color: #fff; }
+.hot-head .in { max-width: 1320px; margin: 0 auto; padding: 30px 24px 26px; }
+.hot-head .kick { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .92; }
+.hot-head h1 { font-size: clamp(44px, 7vw, 84px); margin: 6px 0 10px; }
+.hot-head .lede { max-width: 46em; font-size: 15.5px; font-weight: 500; }
+.hot-ctl { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--rule); }
+.hot-ctl .in { max-width: 1320px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.hot-ctl .grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hot-ctl .glab { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.hmeas { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--rule); border-radius: 2px; }
+.hmeas button { border: 0; background: #fff; padding: 7px 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background-color var(--fast), color var(--fast); }
+.hmeas button + button { border-left: 1px solid var(--rule); }
+.hmeas button .n { font: italic 700 15px/1 var(--display); color: var(--pink-ink); margin-right: 4px; }
+.hmeas button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.hmeas button[aria-pressed="true"] .n { color: var(--cyan); }
+.hmeas button:hover:not([aria-pressed="true"]) { background: var(--wash); color: var(--navy); }
+.hot-ctl select { padding: 7px 10px; border: 1px solid #b9c4d6; border-radius: 3px; background: #fff; font-size: 14px; font-weight: 600; }
+.hot-ctl label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.hot-ctl label.chk input { accent-color: var(--pink); width: 16px; height: 16px; }
+.hot-body { max-width: 1320px; margin: 0 auto; padding: 22px 24px 40px; }
+.hot-answer { font-size: clamp(18px, 2vw, 23px); font-weight: 500; line-height: 1.4; max-width: 44em; }
+.hot-answer b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--navy); }
+.podium button { text-align: left; background: transparent; border: 0; border-left: 1px solid var(--rule); padding: 14px 18px 12px; cursor: pointer; transition: background-color var(--fast); }
+.podium button:first-child { border-left: 0; padding-left: 0; }
+.podium button:hover { background: #fff; }
+.podium .r { font: italic 700 18px/1 var(--display); color: var(--pink-ink); }
+.podium .nm { display: block; font-size: 15px; font-weight: 700; margin: 4px 0 2px; }
+.podium .v { display: block; font: italic 700 clamp(34px, 4vw, 50px)/1 var(--display); font-variant-numeric: tabular-nums; }
+.podium .x { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
+.hot-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0; margin-top: 22px; background: #fff; border: 1px solid var(--rule); }
+.hot-map { padding: 16px 18px; border-right: 1px solid var(--rule); min-width: 0; }
+.hot-map svg { display: block; width: 100%; height: auto; }
+.hot-map path.lad { stroke: #fff; stroke-width: 1; cursor: pointer; transition: opacity var(--fast); }
+.hot-map path.lad.on { stroke: var(--pink); stroke-width: 3; }
+.hot-map path.lad.off { opacity: .35; }
+.hot-map .rk { font: 700 11px var(--body); fill: var(--navy); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; text-anchor: middle; }
+.hot-list { padding: 16px 18px; min-width: 0; }
+.hot-list .hd { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 12px; color: var(--ink-3); margin-bottom: 8px; }
+.hot-list .hd b { color: var(--navy); font-size: 12.5px; }
+.rank { list-style: none; padding: 0; margin: 0; position: relative; }
+.rank li { display: grid; grid-template-columns: 26px minmax(110px, 170px) minmax(0, 1fr) 70px; gap: 8px; align-items: center; padding: 3px 0; font-size: 13px; cursor: pointer; border-radius: 2px; transition: background-color var(--fast); }
+.rank li:hover, .rank li.on { background: var(--wash); }
+.rank li:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.rank .rn { text-align: right; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.rank li:nth-child(-n+3) .rn { color: var(--pink-ink); }
+.rank .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank .nm small { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--pink-ink); border: 1px solid currentColor; padding: 0 3px; margin-left: 5px; border-radius: 2px; }
+.rank .trk { position: relative; height: 14px; }
+.rank .bar { position: absolute; z-index: auto; border: 0; left: 0; top: 0; bottom: 0; background: var(--c, var(--blue)); transition: width 180ms ease-out; }
+.rank li.fleet .bar { background: repeating-linear-gradient(135deg, #c3cbd8 0 4px, #e6e9ef 4px 8px); }
+.rank .cut { position: absolute; right: -2px; top: -3px; font-weight: 700; font-size: 14px; color: var(--navy); background: #fff; padding: 0 2px; line-height: 18px; }
+.rank .val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank .ref { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px solid var(--navy); pointer-events: none; }
+.rank .ref.uk { border-left: 1px dashed var(--ink-3); }
+.rank .ref span { position: absolute; top: -16px; left: 4px; font-size: 10.5px; font-weight: 700; white-space: nowrap; color: var(--navy); }
+.rank .ref.uk span { color: var(--ink-3); font-weight: 600; }
+.hot-yr { display: flex; align-items: center; gap: 12px; flex: 1 1 100%; }
+.hot-yr input { flex: 1 1 auto; accent-color: var(--navy); min-width: 0; }
+.hot-yr output { min-width: 108px; font-weight: 700; font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.hot-yr.off { color: var(--ink-3); font-size: 12.5px; }
+.hot-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; padding: 10px 18px 12px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); }
+.hot-note { margin-top: 14px; font-size: 13px; color: var(--ink-2); max-width: 60em; }
+.hot-note b { color: var(--navy); }
+@media (max-width: 980px) {
+  .hot-grid { grid-template-columns: minmax(0, 1fr); }
+  .hot-map { border-right: 0; border-bottom: 1px solid var(--rule); }
+}
+@media (max-width: 640px) {
+  .topnav { margin-right: 0; } .topnav a { padding: 12px 6px; font-size: 12.5px; white-space: nowrap; }
+  .cc-top { flex-wrap: wrap; row-gap: 4px; } .topnav { order: 3; flex: 1 0 100%; margin-left: -6px; flex-wrap: wrap; }
+  .topnav .prev { font-size: 9px; padding: 0 4px; }
+  /* the council bar can grow to three rows with three chips; let it scroll away on phones instead of covering the page */
+  .bar { position: static; }
+  .rail { top: 0; }
+  .cc-top .brand .word { display: none; }
+  .cc-top .cc-tag { display: none; }
+  .hot-head .in, .hot-ctl .in, .hot-body { padding-left: 16px; padding-right: 16px; }
+  .hot-ctl { position: static; }
+  .podium { grid-template-columns: minmax(0, 1fr); }
+  .podium button { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+  .rank li { grid-template-columns: 22px minmax(90px, 120px) minmax(0, 1fr) 56px; gap: 6px; font-size: 12.5px; }
+  .hot-map, .hot-list { padding: 12px; }
+}
+@media print {
+  .hot-ctl, .hot-yr, .topnav { display: none !important; }
+  .hot-head { background: none; color: var(--navy); }
+  .hot-head .in { padding: 0 0 8px; }
+  .hot-grid { break-inside: avoid; }
+}
+
+@media (max-width: 1120px) {
+  .stage.pic { grid-template-columns: minmax(0, 1fr); }
+  .side { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
+  .side.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .side.two > h3, .side.two > .key, .side.two > .cap { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .ws { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .railsel { display: block; }
+  .main { padding: 16px 16px 32px; }
+  .bar .in { padding: 8px 16px; }
+  .addpop { left: 16px; }
+  .tabs { padding: 0 8px; }
+  /* keep the chart title (it carries the unit) on small screens, as its own line under the tabs */
+  .tabs .ttl { order: 9; flex: 1 0 100%; text-align: left; padding: 8px 6px 8px; border-top: 1px solid var(--rule); font-weight: 600; color: var(--navy); }
+  .stage { padding: 12px 14px 6px; }
+  .legend { padding: 10px 14px 0; }
+  .yearrow, .foot { padding-left: 14px; padding-right: 14px; }
+  .cc-top { padding: 10px 16px; }
+}
+@media (max-width: 520px) {
+  .side.two { grid-template-columns: minmax(0, 1fr); }
+  .cc-top .brand .word { font-size: 16px; }
+  .cc-top .brand img { width: 104px; height: auto; }
+  .bar .lbl-long { display: none; }
+  .yearrow output { min-width: 84px; font-size: 13px; }
+}
+
+/* ---------- print ---------- */
+.prsum h1 { font: italic 700 30px/1 var(--display); text-transform: uppercase; letter-spacing: -.02em; margin-bottom: 4px; }
+.prsum .sub { font-size: 10pt; color: var(--ink-2); margin-bottom: 10px; }
+.prcharts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.prcharts h3 { font-size: 10pt; font-weight: 700; margin-bottom: 2px; }
+@media print {
+  .cc-top { padding: 0 0 8px; border: 0; }
+  .bar, .rail, .railsel, .tabs [role="tab"], .yearrow, .foot, .maptools .seg, .maphint { display: none !important; }
+  .ws { display: block; max-width: none; }
+  .main { padding: 0; }
+  .panel { border: 0; margin-top: 8px; break-inside: avoid; }
+  .tabs { border: 0; padding: 0; }
+  .tabs .ttl { display: block; text-align: left; padding: 0; font-weight: 600; color: var(--navy); }
+  .stage { padding: 6px 0; }
+  .stage.pic { grid-template-columns: minmax(0, 1fr) 220px; }
+  .legend { padding: 6px 0 0; }
+  .prsum { break-after: page; }
+  .prsum .cc-table { font-size: 9pt; }
+  .prsum .cc-table th, .prsum .cc-table td { padding: 3px 0 3px 8px; }
+  /* the summary page already carries the fleet note and the method; don't print them twice */
+  .method, #flags { display: none !important; }
+  .tabs .ttl { border-top: 0; }
+  .answer { font-size: 13pt; }
+}
+</style>
+</head>
+<body>
+<header class="cc-top">
+  <a class="brand" href="home.html"><img src="../cleancities.svg" width="131" height="28" alt="Clean Cities"><span class="word">Carspreading explorer</span></a>
+  <nav class="topnav cc-noprint" aria-label="Views"><a href="home.html" id="navHome">Overview</a><a href="#" id="navExplore">Explore a council</a><a href="goal.html" id="navGoal">Set a goal</a><a href="#view=london" id="navHot">London hotspots <span class="prev">preview</span></a></nav>
+  <span class="cc-tag">Data to June 2026</span>
+</header>
+
+<!-- workspace -->
+<section id="workspace" hidden>
+  <div class="bar cc-noprint" id="bar">
+    <div class="in">
+      <div class="chips" id="chips" aria-label="Councils you are looking at"></div>
+      <button class="cc-btn quiet" id="addBtn" aria-expanded="false" aria-controls="addPop">+ Add a council</button>
+      <span class="status" id="status" role="status"></span>
+      <span class="sp"></span>
+      <button class="cc-btn quiet" id="dlAll" title="Every figure for these councils, the region and the UK, every year">Download all <span class="lbl-long">&nbsp;figures (CSV)</span></button>
+      <button class="cc-btn quiet" id="printBtn">Print <span class="lbl-long">&nbsp;summary</span></button>
+      <div class="addpop" id="addPop" hidden>
+        <div id="addSearch"></div>
+        <div id="sugg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ws">
+    <nav class="rail cc-noprint" id="rail" aria-label="Questions and measures"></nav>
+    <div class="main">
+      <div class="railsel cc-noprint"><label for="mSel">Measure</label><select id="mSel"></select></div>
+      <section class="prsum cc-print-only" id="prsum"></section>
+      <p class="crumb" id="crumb"></p>
+      <h2 class="answer" id="answer" aria-live="polite"></h2>
+      <p class="also" id="also"></p>
+      <div class="flags" id="flags"></div>
+
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="View">
+          <button role="tab" id="tab-chart" data-v="chart" aria-controls="view">Chart</button>
+          <button role="tab" id="tab-table" data-v="table" aria-controls="view">Table</button>
+          <button role="tab" id="tab-map" data-v="map" aria-controls="view">Map</button>
+          <span class="ttl" id="ttl"></span>
+        </div>
+        <div class="dmrow cc-noprint" id="dmrow" hidden role="radiogroup" aria-label="What to show">
+          <button type="button" role="radio" data-dm="size" aria-checked="true" aria-pressed="true"><b>Model-mix size</b><span>How big the average car is, place by place</span></button>
+          <button type="button" role="radio" data-dm="change" aria-checked="false" aria-pressed="false"><b>Change since 2014</b><span>How much it has grown; every line starts at zero</span></button>
+        </div>
+        <div class="dmrow throw cc-noprint" id="throw" hidden role="radiogroup" aria-label="Weight limit">
+          <button type="button" role="radio" data-th="16"><b>1.6 t</b><span>Paris's limit for petrol, diesel and hybrids</span></button>
+          <button type="button" role="radio" data-th="18"><b>1.8 t</b><span>A middle step</span></button>
+          <button type="button" role="radio" data-th="20"><b>2 t</b><span>The "2-tonne club"</span></button>
+          <button type="button" role="radio" data-th="paris"><b>Paris-style</b><span>1.6 t, or 2 t for electric cars</span></button>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="stage" id="view" role="tabpanel">
+          <div class="chart" id="chart"></div>
+          <aside class="side" id="side" hidden></aside>
+        </div>
+        <div class="yearrow" id="yearrow">
+          <button class="cc-btn quiet play" id="play" aria-label="Play through the years">▶</button>
+          <label class="cc-vh" for="year">Year</label>
+          <input type="range" id="year" min="0" max="12" step="1">
+          <output id="yearOut" for="year"></output>
+        </div>
+        <div class="foot">
+          <span id="src">Source: DfT licensed vehicle stock, custom extract for Clean Cities. * June 2026 is a half-year snapshot; the other years are end of year.</span>
+          <button class="cc-btn quiet" id="dlOne">Download CSV</button>
+        </div>
+      </div>
+
+      <section class="method">
+        <h2>How these figures work</h2>
+        <div id="method"></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- London hotspots -->
+<section id="hot" hidden>
+  <div class="hot-head">
+    <div class="in">
+      <p class="kick">London's 33 boroughs compared · phase 2 preview</p>
+      <h1 class="cc-display">London hotspots</h1>
+      <p class="lede">Where in London are cars biggest and heaviest, and where are pick-ups and plug-in hybrids concentrated? Pick a measure; click a borough to explore it in detail.</p>
+      <p class="lede preview-note">Early preview of the ranking work planned for phase 2. Some boroughs host lease or company fleets, and some have only partial size coverage, so treat the order as indicative, not final.</p>
+    </div>
+  </div>
+  <div class="hot-ctl cc-noprint">
+    <div class="in">
+      <div class="grp"><span class="glab" id="hmLab">Measure</span><div class="hmeas" id="hMeas" role="group" aria-labelledby="hmLab"></div></div>
+      <div class="grp"><label class="glab" for="hMode">Show</label><select id="hMode"><option value="level">Level</option><option value="change">Change since 2014</option></select></div>
+      <div class="hot-yr" id="hYr">
+        <button class="cc-btn quiet play" id="hPlay" aria-label="Play through the years" style="width:34px;height:34px;padding:0;justify-content:center">▶</button>
+        <label class="cc-vh" for="hYear">Year</label>
+        <input type="range" id="hYear" min="0" max="12" step="1">
+        <output id="hYearOut" for="hYear"></output>
+      </div>
+    </div>
+  </div>
+  <div class="hot-body">
+    <h2 class="hot-answer" id="hAnswer" aria-live="polite"></h2>
+    <div class="podium" id="hPodium"></div>
+    <div class="hot-grid">
+      <div class="hot-map" id="hMap"><p class="maphint">Loading the map…</p></div>
+      <div class="hot-list">
+        <div class="hd"><b id="hTitle"></b><span id="hRefs"></span></div>
+        <ol class="rank" id="hRank"></ol>
+      </div>
+      <div class="hot-foot"><span>Source: DfT licensed vehicle stock, custom extract for Clean Cities. Click a borough to explore it.</span><span><button class="cc-btn quiet" id="hDl">Download ranking (CSV)</button> <button class="cc-btn quiet" id="hPrint">Print</button></span></div>
+    </div>
+    <p class="hot-note"><b>A first look, not a league table for publication.</b> Cars are counted where the keeper is registered, so boroughs that host lease or company fleets (such as Westminster, the City of London and Hammersmith and Fulham) can show cars driven elsewhere. Sizes are model mix (one fixed size per model). The UK figure is shown only as a faint reference.</p>
+  </div>
+</section>
+
+<script>
+(async function () {
+  // "Your bands" moved to its own page (goal.html, 3 Dec 2026): old links carry the first council, limit and goal across
+  function toGoal() {
+    const kv = CC.safeHash().split('&');
+    const m = (kv.find((x) => x.startsWith('m=')) || '').slice(2).toLowerCase();
+    if (!['bandplay', 'yourbands', 'mybands', 'scenario'].includes(m)) return false;
+    const keep = kv.filter((x) => /^(c|b|ev|g)=/.test(x)).map((x) => (x.startsWith('c=') ? x.split(',')[0] : x));
+    location.replace('goal.html' + (keep.length ? '#' + keep.map((x) => x.replace(/[^\w=,.-]/g, encodeURIComponent)).join('&') : ''));
+    return true;
+  }
+  if (toGoal()) return;
+  window.addEventListener('hashchange', toGoal);
+  const T = await CC.load();
+  const { COL, fmt, pct, sgn, esc } = CC;
+  const UK = T.UK, L = T.L;
+  const TABS = ['chart', 'table', 'map'];
+  const M_ALIAS = { weight: 'mass', dimensions: 'all4', size: 'all4', pickups: 'putotal', 'pick-ups': 'putotal', phevs: 'phev', twotonne: 'heavy', '2t': 'heavy', limits: 'thresh', thresholds: 'thresh' };
+  const st = { councils: [], m: 'height', y: L, v: 'chart', zoom: null, zoomFor: null, dm: 'size', th: '16', bp: { cuts: [2000], ev: 0, goal: null } }; // dm: size measures shown as actual size ('size') or change since 2014 ('change')
+  const $ = (s) => document.querySelector(s);
+
+  // ---------- helpers ----------
+  const nm = (p) => (p.type === 'uk' ? 'the UK' : CC.dname(p));
+  const Nm = (p) => (p.type === 'uk' ? 'The UK' : CC.dname(p));
+  const poss = (p) => (p.type === 'uk' ? "the UK's" : `${CC.dname(p)}'s`);
+  const area = (p) => CC.dname(p);
+  const FEW_PHEV = 50; // below this many plug-in hybrids, their averages rest on a handful of cars
+  const fewPhev = (p) => (p.fuel?.PHEV?.n[L] ?? 0) < FEW_PHEV;
+  // "over 99%" rather than a rounded-up 100% when a few are not vans
+  const pctVans = (v, n) => { const x = (v / n) * 100; return x >= 99.5 && x < 100 ? 'over 99%' : pct(x, 0); };
+  const puTot = (p, i) => Object.values(p.pu).reduce((a, [c, v]) => a + c[i] + v[i], 0);
+  const puCars = (p, i) => Object.values(p.pu).reduce((a, [c]) => a + c[i], 0);
+  const puVans = (p, i) => Object.values(p.pu).reduce((a, [, v]) => a + v[i], 0);
+  const heavy = (p, i) => (p.heavy2t ? p.heavy2t[i] : +(p.bands[2][i] + p.bands[3][i]).toFixed(1));
+  const TH = {
+    16: { short: '1.6 t', long: 'cars weighing 1.6 tonnes or more', key: 'o16' },
+    18: { short: '1.8 t', long: 'cars weighing 1.8 tonnes or more', key: 'o18' },
+    20: { short: '2 t', long: 'cars weighing 2 tonnes or more', key: null },
+    paris: { short: 'Paris-style limits (1.6 t; electric 2 t)', long: 'cars over Paris-style limits: 1.6 t, or 2 t for electric cars', key: 'paris' },
+  };
+  const thVal = (p, i, k) => (TH[k].key ? p.over?.[TH[k].key]?.[i] ?? null : heavy(p, i));
+
+  const vsUK = (p, i) => ((p.mass[i] - UK.mass[i]) / UK.mass[i]) * 100;
+  const growth = (a, b) => (a ? ((b - a) / a) * 100 : null);
+  const phevShare = (p, i) => (p.cars[i] ? (p.fuel.PHEV.n[i] / p.cars[i]) * 100 : null);
+  const pctTiny = (v) => (v != null && v > 0 && v < 0.05 ? 'under 0.1%' : pct(v)); // 2014 plug-in shares round to a misleading 0.0%
+  const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
+  const upDown = (d) => (d > 0 ? 'up' : d < 0 ? 'down' : 'unchanged');
+  const atTxt = (y) => (T.label(y).startsWith('end') ? `at the ${T.label(y)}` : `in ${T.label(y)}`);
+  const sinceTxt = (y) => (y === L ? 'since the end of 2014' : `between the end of 2014 and ${T.label(y).startsWith('end') ? 'the ' : ''}${T.label(y)}`);
+  const SHORT_FUEL = { PHEV: 'Plug-in hybrid', BEV: 'Electric', ICE: 'Petrol, diesel, hybrid' };
+
+  // selected councils + region + UK as drawable series
+  function seriesList({ refs = true } = {}) {
+    const out = st.councils.map((p, i) => ({ p, name: area(p), color: COL.series[i], kind: 'sel', idx: i }));
+    if (!refs) return out;
+    const reg = T.regionOf(st.councils[0]);
+    if (reg && !st.councils.includes(reg)) out.push({ p: reg, name: `${reg.name} (region)`, color: COL.region, kind: 'region' });
+    if (!st.councils.includes(UK)) out.push({ p: UK, name: 'United Kingdom', color: COL.uk, kind: 'uk', dash: '5,4' });
+    return out;
+  }
+
+  // ---------- metric definitions ----------
+  const DIMW = { H: ['taller', 'lower', 'height', 'Height'], W: ['wider', 'narrower', 'width', 'Width'], L: ['longer', 'shorter', 'length', 'Length'] };
+  function dimMetric(k) {
+    const [more, less, word, Word] = DIMW[k];
+    return {
+      id: word, g: 'dim', name: Word, kind: 'line', refs: true, pic: true,
+      // 'size' = the model-mix level (how big, compared with other places); 'change' = movement since 2014 (every line starts at 0).
+      // Levels are an index (one fixed size per model), so differences between places reflect their mix of models, not measured sizes.
+      get title() { return st.dm === 'change' ? `Change in average car ${word} since the end of 2014, model mix (mm)` : `Average car ${word}, model mix (mm)`; },
+      zero: false,
+      get: (p, i) => (st.dm === 'change' ? p.dim[k][i] - p.dim[k][0] : p.dim[k][i]),
+      f: (v) => (st.dm === 'change' ? `${sgn(v)} mm` : `${fmt(v)} mm`), d: (v) => `${sgn(v)} mm`,
+      get map() { return st.dm === 'change' ? { label: `Average car ${word}, change since 2014 (mm)`, get: (p, i) => p.dim[k][i] - p.dim[k][0], f: (v) => sgn(v) } : { label: `Average car ${word} (mm)`, get: (p, i) => p.dim[k][i], f: (v) => fmt(v) }; },
+      answer(p, y) {
+        const a = p.dim[k][0], b = p.dim[k][y], d = b - a;
+        const uk = p === UK ? '' : ` UK: ${sgn(UK.dim[k][y] - UK.dim[k][0])} mm.`;
+        if (Math.abs(d) < 10) return `In ${nm(p)}, the mix of models people drive has left the average car <b>about the same ${word}</b> ${sinceTxt(y)}: ${fmt(a)} to ${fmt(b)} mm.${uk}`;
+        if (d > 0) return `In ${nm(p)}, the switch to bigger models has made the average car <b>${fmt(d)} mm ${more}</b> ${sinceTxt(y)}: ${fmt(a)} to ${fmt(b)} mm.${uk}`;
+        return `In ${nm(p)}, a shift towards ${less} models has made the average car <b>${fmt(-d)} mm ${less}</b> ${sinceTxt(y)}: ${fmt(a)} to ${fmt(b)} mm.${uk}`;
+      },
+    };
+  }
+  const M = {
+    height: dimMetric('H'), width: dimMetric('W'), length: dimMetric('L'),
+    all4: {
+      id: 'all4', g: 'dim', name: 'All four since 2014', kind: 'all4', refs: true, pic: true,
+      get title() { return st.dm === 'change' ? 'Change since the end of 2014: weight, height, width and length (model mix)' : 'Average car weight, height, width and length (model mix), actual size'; },
+      get: (p, i) => (st.dm === 'change' ? p.dim.H[i] - p.dim.H[0] : p.dim.H[i]),
+      f: (v) => (st.dm === 'change' ? `${sgn(v)} mm` : `${fmt(v)} mm`),
+      get map() { return st.dm === 'change' ? { label: 'Average car height, change since 2014 (mm)', get: (p, i) => p.dim.H[i] - p.dim.H[0], f: (v) => sgn(v) } : { label: 'Average car height (mm)', get: (p, i) => p.dim.H[i], f: (v) => fmt(v) }; },
+      answer(p, y) {
+        if (st.dm === 'size') return `In ${nm(p)}, the average car weighs <b>${fmt(p.mass[y])} kg</b> and, by model mix, is <b>${fmt(p.dim.H[y])} mm high</b>, ${fmt(p.dim.W[y])} mm wide and ${fmt(p.dim.L[y])} mm long (${T.label(y)}). At the end of 2014 it was ${fmt(p.mass[0])} kg, ${fmt(p.dim.H[0])} mm high, ${fmt(p.dim.W[0])} wide and ${fmt(p.dim.L[0])} long.`;
+        const d = (a) => sgn(a[y] - a[0]);
+        return `${sinceTxt(y).replace(/^./, (c) => c.toUpperCase())}, the average car in ${nm(p)} has changed by <b>${d(p.mass)} kg</b> in weight, and through the mix of models by <b>${d(p.dim.H)} mm</b> in height and <b>${d(p.dim.W)} mm</b> in width (length ${d(p.dim.L)} mm).`;
+      },
+      level: (p) => `${fmt(p.dim.H[0])} mm high, ${fmt(p.dim.W[0])} wide, ${fmt(p.dim.L[0])} long; ${fmt(p.mass[0])} kg`,
+      short: (p, y) => (st.dm === 'size' ? `${fmt(p.mass[y])} kg, H ${fmt(p.dim.H[y])}, W ${fmt(p.dim.W[y])}, L ${fmt(p.dim.L[y])} mm` : `H ${sgn(p.dim.H[y] - p.dim.H[0])}, W ${sgn(p.dim.W[y] - p.dim.W[0])}, L ${sgn(p.dim.L[y] - p.dim.L[0])} mm, ${sgn(p.mass[y] - p.mass[0])} kg`),
+    },
+    mass: {
+      id: 'mass', g: 'wt', name: 'Average weight', kind: 'line', refs: true, side: 'heavy',
+      title: 'Average car weight, mass in service (kg)',
+      get: (p, i) => p.mass[i], f: (v) => `${fmt(v)} kg`, d: (v) => `${sgn(v)} kg`,
+      map: { label: 'Average car weight (kg)', get: (p, i) => p.mass[i], f: (v) => fmt(v) },
+      answer(p, y) {
+        const b = p.mass[y], d = b - p.mass[0];
+        if (p === UK) return `The average UK car weighs <b>${fmt(b)} kg</b> (${T.label(y)}), <b>${sgn(d)} kg</b> ${sinceTxt(y)}.`;
+        const v = vsUK(p, y);
+        return `The average car in ${nm(p)} weighs <b>${fmt(b)} kg</b> (${T.label(y)}), <b>${pct(Math.abs(v))} ${v >= 0 ? 'more' : 'less'}</b> than the UK average of ${fmt(UK.mass[y])} kg, and ${sgn(d)} kg ${sinceTxt(y)}.`;
+      },
+    },
+    massuk: {
+      id: 'massuk', g: 'wt', name: '% vs UK', kind: 'line', refs: true, zero: true, side: 'heavy',
+      title: 'Average car weight compared with the UK average (%)',
+      get: (p, i) => vsUK(p, i), f: (v) => `${sgn(v, 1)}%`, d: (v) => `${sgn(v, 1)} pts`,
+      map: { label: 'Average car weight vs UK (%)', get: (p, i) => vsUK(p, i), f: (v) => `${sgn(v, 0)}%`, diverging: true },
+      answer(p, y) {
+        if (p === UK) return 'This view compares a council with the UK average, which is the zero line. Add a council to compare.';
+        const v = vsUK(p, y), v0 = vsUK(p, 0);
+        return `In ${T.label(y)}, ${poss(p)} average car is <b>${pct(Math.abs(v))} ${v >= 0 ? 'heavier' : 'lighter'}</b> than the UK average (${fmt(p.mass[y])} kg against ${fmt(UK.mass[y])} kg); at the end of 2014 it was ${pct(Math.abs(v0))} ${v0 >= 0 ? 'heavier' : 'lighter'}.`;
+      },
+    },
+    heavy: {
+      id: 'heavy', g: 'wt', name: '2-tonne+ share', kind: 'line', refs: true, side: 'heavy',
+      title: 'Cars weighing 2 tonnes or more (% of cars)',
+      get: (p, i) => heavy(p, i), f: (v) => pct(v), d: (v) => `${sgn(v, 1)} pts`,
+      map: { label: 'Cars of 2 tonnes or more (%)', get: (p, i) => heavy(p, i), f: (v) => pct(v) },
+      answer(p, y) {
+        const uk = p === UK ? '' : ` (UK ${pct(heavy(UK, y))})`;
+        return `Cars of 2 tonnes or more went from <b>${pct(heavy(p, 0))}</b> to <b>${pct(heavy(p, y))}</b> of ${poss(p)} cars ${sinceTxt(y)}${uk}. SUVs ${y === L ? 'are now' : 'were'} ${pct(p.suv[y])} of cars${y === L ? '' : ' ' + atTxt(y)}, up from ${pct(p.suv[0])}.`;
+      },
+    },
+    bands: {
+      id: 'bands', g: 'wt', name: 'Weight bands', kind: 'bands', refs: true, snap: true, side: 'heavy',
+      title: 'Cars by weight band (% of cars), end of 2014 and chosen year',
+      get: (p, i) => heavy(p, i), f: (v) => `${pct(v)} 2 t+`,
+      map: { label: 'Cars of 2.4 tonnes or more (%)', get: (p, i) => p.bands[3][i], f: (v) => pct(v) },
+      answer(p, y) {
+        return `In ${nm(p)}, cars under 1.5 tonnes went from <b>${pct(p.bands[0][0])}</b> to <b>${pct(p.bands[0][y])}</b> of the fleet ${sinceTxt(y)}, while cars of 2 tonnes or more went from <b>${pct(heavy(p, 0))}</b> to <b>${pct(heavy(p, y))}</b>.`;
+      },
+    },
+    putotal: {
+      id: 'putotal', g: 'pu', name: 'Total', kind: 'line', refs: false,
+      title: 'Pick-ups licensed, cars and vans (11 models)',
+      get: (p, i) => puTot(p, i), f: (v) => fmt(v), d: (v) => sgn(v),
+      map: { label: 'Pick-ups per 10,000 cars and vans', get: (p, i) => (puTot(p, i) / ((p.cars[i] + p.lgv[i]) || 1)) * 1e4, f: (v) => fmt(v, 0) },
+      answer(p, y) {
+        const a = puTot(p, 0), b = puTot(p, y), g = growth(a, b);
+        const gu = growth(puTot(UK, 0), puTot(UK, y));
+        const uk = p === UK ? '' : `; UK ${sgn(gu, 0)}%`;
+        return `${Nm(p)} has <b>${fmt(b)} pick-ups</b>${y === L ? '' : ` (${T.label(y)})`}, ${a ? `${upDown(b - a)} from ${fmt(a)} at the end of 2014 (<b>${sgn(g, 0)}%</b>${uk})` : 'from none at the end of 2014'}.`;
+      },
+      short: (p, y) => `${fmt(puTot(p, 0))} → ${fmt(puTot(p, y))} (${puTot(p, 0) ? sgn(growth(puTot(p, 0), puTot(p, y)), 0) + '%' : 'new'})`,
+    },
+    pusplit: {
+      id: 'pusplit', g: 'pu', name: 'Cars vs vans', kind: 'pusplit', refs: true, snap: true,
+      title: 'Pick-ups licensed as cars and as vans, end of 2014 and chosen year',
+      get: (p, i) => (puTot(p, i) ? (puVans(p, i) / puTot(p, i)) * 100 : null), f: (v) => `${pct(v, 0)} vans`,
+      map: { label: 'Pick-ups licensed as vans (%)', get: (p, i) => (puTot(p, i) >= 5 ? (puVans(p, i) / puTot(p, i)) * 100 : null), f: (v) => pct(v, 0) },
+      answer(p, y) {
+        const n = puTot(p, y), v = puVans(p, y);
+        if (!n) return `${Nm(p)} had no pick-ups of the 11 models in ${T.label(y)}.`;
+        const uk = p === UK ? '' : ` UK: ${pctVans(puVans(UK, y), puTot(UK, y))}.`;
+        return `<b>${pctVans(v, n).replace(/^./, (c) => c.toUpperCase())}</b> of ${poss(p)} ${fmt(n)} pick-ups are licensed as vans (${fmt(v)} as vans, ${fmt(n - v)} as car${n - v === 1 ? '' : 's'}).${uk}`;
+      },
+    },
+    pumodel: {
+      id: 'pumodel', g: 'pu', name: 'By model', kind: 'pumodel', refs: false, snap: true,
+      title: 'Pick-ups by model, cars and vans',
+      get: (p, i) => puTot(p, i), f: (v) => fmt(v),
+      map: { label: 'Pick-ups per 10,000 cars and vans', get: (p, i) => (puTot(p, i) / ((p.cars[i] + p.lgv[i]) || 1)) * 1e4, f: (v) => fmt(v, 0) },
+      answer(p, y) {
+        const top = topModels(p, y).filter((d) => d.n > 0);
+        if (!top.length) return `${Nm(p)} had no pick-ups of the 11 models in ${T.label(y)}.`;
+        const rest = top.slice(1, 3).map((d) => `the ${d.model} (${fmt(d.n)})`);
+        return `The most common pick-up in ${nm(p)} is the <b>${top[0].model}</b> (${fmt(top[0].n)})${rest.length ? `, then ${rest.join(' and ')}` : ''}.`;
+      },
+      short: (p, y) => { const t = topModels(p, y)[0]; return t && t.n ? `${t.model} (${fmt(t.n)})` : 'none'; },
+    },
+    phev: {
+      id: 'phev', g: 'ph', name: 'PHEV count', kind: 'line', refs: false,
+      title: 'Plug-in hybrid cars licensed',
+      get: (p, i) => p.fuel.PHEV.n[i], f: (v) => fmt(v), d: (v) => sgn(v),
+      map: { label: 'Plug-in hybrids (% of cars)', get: (p, i) => phevShare(p, i), f: (v) => pct(v) },
+      answer(p, y) {
+        const uk = p === UK ? '' : ` (UK ${pct(phevShare(UK, y))})`;
+        return `${Nm(p)} has <b>${fmt(p.fuel.PHEV.n[y])} plug-in hybrid cars</b>${y === L ? '' : ` (${T.label(y)})`}, up from ${fmt(p.fuel.PHEV.n[0])} at the end of 2014: ${pct(phevShare(p, y))} of its cars${uk}.`;
+      },
+      short: (p, y) => `${fmt(p.fuel.PHEV.n[0])} → ${fmt(p.fuel.PHEV.n[y])} (${pct(phevShare(p, y))} of cars)`,
+    },
+    // Weight limits (2 Dec 2026): what share of cars a weight-based rule would catch. Picker: 1.6 t, 1.8 t, 2 t, Paris-style.
+    thresh: {
+      id: 'thresh', g: 'wt', name: 'Weight limits', kind: 'line', refs: true, side: 'heavy',
+      get title() { return `${TH[st.th].long[0].toUpperCase()}${TH[st.th].long.slice(1)} (% of cars)`; },
+      get: (p, i) => thVal(p, i, st.th), f: (v) => pct(v), d: (v) => `${sgn(v, 1)} pts`,
+      get map() { return { label: `${TH[st.th].short} (% of cars)`, get: (p, i) => thVal(p, i, st.th), f: (v) => pct(v) }; },
+      answer(p, y) {
+        const at = y === L ? '' : ` ${atTxt(y)}`;
+        const uk = p === UK ? '' : ` UK: ${pct(thVal(UK, y, st.th))}.`;
+        const rule = st.th === 'paris' ? '<b>Paris-style limits</b> (1.6 t, or 2 t for electric cars) would catch' : `A limit at <b>${TH[st.th].short}</b> would catch`;
+        return `${rule} <b>${pct(thVal(p, y, st.th))} of ${poss(p)} cars</b>${at}, up from ${pct(thVal(p, 0, st.th))} at the end of 2014.${uk} `
+          + `<span class="th-all">All limits${at}: 1.6 t ${pct(thVal(p, y, '16'))} · 1.8 t ${pct(thVal(p, y, '18'))} · 2 t ${pct(thVal(p, y, '20'))} · Paris-style ${pct(thVal(p, y, 'paris'))}</span>`;
+      },
+    },
+    // Share of cars rather than % growth: from a near-zero 2014 base, growth reads as "+9,350%" and means little.
+    phevshare: {
+      id: 'phevshare', g: 'ph', name: 'PHEV share of cars', kind: 'line', refs: true,
+      title: 'Plug-in hybrids as a share of cars (%)',
+      get: (p, i) => phevShare(p, i), f: (v) => pct(v), d: (v) => `${sgn(v, 1)} pts`,
+      map: { label: 'Plug-in hybrids (% of cars)', get: (p, i) => phevShare(p, i), f: (v) => pct(v) },
+      answer(p, y) {
+        const uk = p === UK ? '' : ` (UK ${pct(phevShare(UK, y))})`;
+        return `Plug-in hybrids ${y === L ? 'are now' : 'were'} <b>${pct(phevShare(p, y))} of ${poss(p)} cars</b>${y === L ? '' : ` ${atTxt(y)}`}${uk}, up from ${pctTiny(phevShare(p, 0))} at the end of 2014.`;
+      },
+    },
+    // Context for kerbside pressure: fewer cars can still take more space if each one is bigger.
+    cars: {
+      id: 'cars', g: 'dim', name: 'Car numbers', kind: 'line', refs: false,
+      title: 'Cars licensed',
+      get: (p, i) => p.cars[i], f: (v) => fmt(v), d: (v) => sgn(v),
+      map: { label: 'Cars licensed, change since 2014 (%)', get: (p, i) => growth(p.cars[0], p.cars[i]), f: (v) => `${sgn(v, 0)}%`, diverging: true },
+      answer(p, y) {
+        const a = p.cars[0], b = p.cars[y], g = growth(a, b);
+        const uk = p === UK ? '' : ` (UK ${sgn(growth(UK.cars[0], UK.cars[y]), 1)}%)`;
+        return `${Nm(p)} ${y === L ? 'has' : 'had'} <b>${fmt(b)} cars</b> licensed${y === L ? '' : ` ${atTxt(y)}`}, ${upDown(b - a)} from ${fmt(a)} at the end of 2014: <b>${sgn(g, 1)}%</b>${uk}. With bigger models, the same number of cars takes more kerb space.`;
+      },
+    },
+    fuel: {
+      id: 'fuel', g: 'ph', name: 'Fuel-type comparison', kind: 'fuel', refs: true, latest: true,
+      title: 'Plug-in hybrids, electric and petrol/diesel/hybrid cars compared, June 2026',
+      get: (p) => p.fuel.PHEV.suv, f: (v) => pct(v),
+      map: { label: 'Plug-in hybrids that are SUVs (%), June 2026', get: (p) => (fewPhev(p) ? null : p.fuel.PHEV.suv), f: (v) => pct(v, 0) },
+      answer(p) {
+        const P = p.fuel.PHEV, I = p.fuel.ICE, B = p.fuel.BEV;
+        if (fewPhev(p)) return `${Nm(p)} has only <b>${fmt(P.n[L])} plug-in hybrid car${P.n[L] === 1 ? '' : 's'}</b> (June 2026), too few for a fair comparison of their size and weight. Petrol, diesel and hybrid cars here average ${fmt(I.mass)} kg, and ${pct(I.suv)} are SUVs.`;
+        return `In ${nm(p)}, <b>${pct(P.suv)} of plug-in hybrids are SUVs</b>, against ${pct(I.suv)} of petrol, diesel and hybrid cars (electric ${pct(B.suv)}). They weigh <b>${fmt(P.mass)} kg</b> against ${fmt(I.mass)} kg.`;
+      },
+      short: (p) => (fewPhev(p) ? `only ${fmt(p.fuel.PHEV.n[L])} plug-in hybrids, too few to compare` : `${pct(p.fuel.PHEV.suv)} SUV, ${fmt(p.fuel.PHEV.mass)} kg`),
+    },
+  };
+  const GROUPS = [
+    { id: 'dim', n: 1, q: 'Dimensions', sub: 'How the switch to bigger models changed car size', items: ['height', 'width', 'length', 'all4', 'cars'] },
+    { id: 'wt', n: 2, q: 'Car weight', sub: 'Heavier cars, and the 2-tonne club', items: ['mass', 'massuk', 'heavy', 'bands', 'thresh'] },
+    { id: 'pu', n: 3, q: 'Pick-ups', sub: 'The 11 big models, cars and vans', items: ['putotal', 'pusplit', 'pumodel'] },
+    { id: 'ph', n: 4, q: 'Plug-in hybrids', sub: 'Growth, and how they compare', items: ['phev', 'phevshare', 'fuel'] },
+  ];
+  const isSize = (m) => m.g === 'dim' && m.id !== 'cars'; // car numbers sit with dimensions but aren't a size measure
+  const groupOf = (id) => GROUPS.find((g) => g.items.includes(id));
+
+  function topModels(p, y) {
+    return Object.entries(p.pu).map(([model, [c, v]]) => ({ model, cars: c[y], vans: v[y], n: c[y] + v[y], n0: c[0] + v[0] }))
+      .sort((a, b) => b.n - a.n || b.n0 - a.n0 || a.model.localeCompare(b.model));
+  }
+
+  // ---------- state ----------
+  function hashKV() {
+    const h = CC.safeHash();
+    return Object.fromEntries(h.split('&').filter(Boolean).map((s) => { const i = s.indexOf('='); return i < 0 ? ['c', s] : [s.slice(0, i), s.slice(i + 1)]; }));
+  }
+  function readUrl() {
+    const s = CC.readState(T), kv = hashKV();
+    st.mode = kv.view === 'london' ? 'hot' : 'explore';
+    if (st.mode === 'hot') {
+      hs.m = Object.hasOwn(HM, kv.hm) ? kv.hm : 'pu10k';
+      hs.y = CC.yearFrom(kv.y, L);
+      hs.mode = kv.hc === 'change' ? 'change' : 'level';
+      hs.hideFleet = false; // fleet toggle switched off for now; old hf=1 links show every borough
+      return;
+    }
+    st.councils = [...new Set(s.councils)];
+    if (!st.councils.length) st.councils = [UK]; // no council in the link: start on the whole UK
+    // old or hand-typed keys ("weight") map to the real ones; anything unknown (incl. "constructor") falls back to height
+    const mk = M_ALIAS[s.m] || s.m;
+    st.m = mk && Object.hasOwn(M, mk) ? mk : 'height';
+    st.y = s.y;
+    st.v = TABS.includes(kv.v) ? kv.v : 'chart';
+    st.dm = kv.dm === 'change' ? 'change' : 'size';
+    st.th = Object.hasOwn(TH, kv.th) ? kv.th : '16';
+  }
+  // Same format as CC.writeState, but councils whose names contain a comma ("Bristol, City of") are written by area code,
+  // because CC.writeState joins names with commas and CC.readState would split them.
+  function save(replace = false) {
+    const key = (p) => (p === UK ? 'uk' : (p.name.includes(',') ? p.id : p.name).toLowerCase());
+    const parts = [`c=${st.councils.map(key).join(',')}`, `m=${st.m}`];
+    if (st.y !== L && !M[st.m].latest) parts.push(`y=${st.y}`);
+    if (st.v !== 'chart') parts.push(`v=${st.v}`);
+    if (st.dm === 'change') parts.push('dm=change');
+    if (st.m === 'thresh' && st.th !== '16') parts.push(`th=${st.th}`);
+    const h = '#' + encodeURIComponent(parts.join('&')).replace(/%3D/g, '=').replace(/%26/g, '&').replace(/%2C/g, ',');
+    if (location.hash === h) return;
+    if (replace) history.replaceState(null, '', h); else history.pushState(null, '', h);
+  }
+  const yEff = () => (M[st.m].latest ? L : st.y);
+
+
+  // ---------- add-a-council popover ----------
+  const addBtn = $('#addBtn'), addPop = $('#addPop');
+  let showAllSugg = false;
+  const addSearch = CC.search($('#addSearch'), T, (p) => { addCouncil(p); closeAdd(); }, { placeholder: 'Search for a council', label: 'Add a council', exclude: (p) => st.councils.includes(p) });
+  function openAdd() { addPop.hidden = false; addBtn.setAttribute('aria-expanded', 'true'); renderSugg(); addSearch.focus(); }
+  function closeAdd() { addPop.hidden = true; addBtn.setAttribute('aria-expanded', 'false'); }
+  addBtn.addEventListener('click', () => (addPop.hidden ? openAdd() : closeAdd()));
+  addPop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeAdd(); addBtn.focus(); } });
+  document.addEventListener('mousedown', (e) => { if (!addPop.hidden && !addPop.contains(e.target) && e.target !== addBtn) closeAdd(); });
+  function renderSugg() {
+    const main = st.councils[0];
+    let list, head, next = [];
+    const free = (p) => !st.councils.includes(p);
+    if (main.type === 'la') {
+      // councils that share a border first (island councils: the nearest ones), then the rest of the region
+      next = T.borders(main).filter(free);
+      list = T.neighbours(main).filter((p) => free(p) && !next.includes(p)); head = `Also in ${main.region}`;
+    } else { list = T.places.filter((p) => p.type === 'region' && free(p)); head = 'Regions and nations'; }
+    const btn = (p) => `<button type="button" data-id="${esc(p.id)}">${esc(area(p))}${main.type === 'la' && p.region !== main.region ? ` <small>${esc(p.region)}</small>` : ''}</button>`;
+    const shown = showAllSugg ? list : list.slice(0, 6);
+    $('#sugg').innerHTML = (next.length ? `<h3>Next door</h3><div class="sugg">${next.map(btn).join('')}</div>` : '')
+      + (list.length ? `<h3>${esc(head)}</h3><div class="sugg">${shown.map(btn).join('')}${list.length > 6 ? `<button type="button" class="more" data-more="1">${showAllSugg ? 'Fewer' : `More (${list.length - 6})`}</button>` : ''}</div>` : '');
+  }
+  $('#sugg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.more) { showAllSugg = !showAllSugg; renderSugg(); return; }
+    addCouncil(T.places.find((p) => String(p.id) === b.dataset.id)); closeAdd();
+  });
+  let statusT;
+  function say(msg) { $('#status').textContent = msg; clearTimeout(statusT); statusT = setTimeout(() => { $('#status').textContent = ''; }, 4000); }
+  function addCouncil(p) {
+    if (!p) return;
+    if (st.councils.includes(p)) { say(`${area(p)} is already selected`); return; }
+    if (st.councils.length >= 3) { say(`Compare up to 3 at once. Remove one to add ${area(p)}.`); return; }
+    if (st.councils.length === 1 && st.councils[0] === UK) st.councils = [p]; else st.councils.push(p);
+    save(); render();
+  }
+  $('#chips').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-rm]'); if (!b) return;
+    const idx = +b.dataset.rm, p0 = st.councils[idx];
+    st.councils.splice(idx, 1);
+    if (!st.councils.length) st.councils = [UK];
+    save(); render();
+    // keep focus near where it was: the chip that took this one's place, else the add button
+    const next = $(`#chips button[data-rm="${idx}"]`); (next || addBtn).focus();
+    say(`Removed ${area(p0)}`);
+  });
+  $('#dlAll').addEventListener('click', () => {
+    const list = [...new Set(seriesList().map((s) => s.p))];
+    CC.download(`carspreading-all-figures-${CC.slug(st.councils.map(area).join('-'))}.csv`, CC.allRows(list, T));
+  });
+  $('#printBtn').addEventListener('click', () => window.print());
+
+  // ---------- rail ----------
+  $('#rail').addEventListener('click', (e) => { const b = e.target.closest('button[data-m]'); if (b) setMetric(b.dataset.m); });
+  $('#mSel').addEventListener('change', (e) => setMetric(e.target.value));
+  function setMetric(m) { if (m === st.m) return; if (M[m]?.latest) stopPlay(); st.m = m; save(); render(); }
+
+  // ---------- tabs ----------
+  const tabBtns = [...document.querySelectorAll('[role="tab"]')];
+  tabBtns.forEach((b) => {
+    b.addEventListener('click', () => { if (st.v !== b.dataset.v) { st.v = b.dataset.v; save(); renderStage(); } });
+    b.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = (tabBtns.indexOf(b) + (e.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length;
+      tabBtns[i].focus(); tabBtns[i].click();
+    });
+  });
+
+  // ---------- size / change toggle (size measures only) ----------
+  // changing the toggle also refreshes the sentence above, which differs between size and change
+  const setDm = (v) => { if (st.dm !== v) { st.dm = v; save(); renderAnswer(); renderStage(); } };
+  $('#throw').addEventListener('click', (e) => { const b = e.target.closest('[data-th]'); if (!b || b.dataset.th === st.th) return; st.th = b.dataset.th; save(); render(); });
+  document.querySelectorAll('#dmrow [data-dm]').forEach((b) => {
+    b.addEventListener('click', () => setDm(b.dataset.dm));
+    b.addEventListener('keydown', (e) => { if (/^Arrow(Left|Right|Up|Down)$/.test(e.key)) { e.preventDefault(); const o = document.querySelector(`#dmrow [data-dm="${b.dataset.dm === 'size' ? 'change' : 'size'}"]`); o.focus(); o.click(); } });
+  });
+
+  // ---------- year slider ----------
+  const yr = $('#year'); yr.max = L;
+  yr.addEventListener('input', () => { stopPlay(); st.y = +yr.value; save(true); renderAnswer(); renderStage(); });
+  let playT = null;
+  function stopPlay() { if (playT) { clearInterval(playT); playT = null; $('#play').textContent = '▶'; $('#play').setAttribute('aria-label', 'Play through the years'); } }
+  $('#play').addEventListener('click', () => {
+    if (playT) { stopPlay(); return; }
+    if (st.y >= L) st.y = 0;
+    $('#play').textContent = '❚❚'; $('#play').setAttribute('aria-label', 'Pause');
+    const step = () => { renderAnswer(); renderStage(); save(true); };
+    step();
+    playT = setInterval(() => { if (st.y >= L) { stopPlay(); return; } st.y++; step(); }, 650);
+  });
+
+  $('#dlOne').addEventListener('click', () => { const r = currentRows(); if (r) CC.download(r.name, r.rows); });
+
+  // ---------- render ----------
+  function render() {
+    const hot = st.mode === 'hot';
+    $('#navHot').toggleAttribute('aria-current', false); $('#navExplore').toggleAttribute('aria-current', false);
+    (hot ? $('#navHot') : $('#navExplore')).setAttribute('aria-current', 'page');
+    $('#hot').hidden = !hot;
+    if (hot) { stopPlay(); $('#workspace').hidden = true; renderHot(); return; }
+    hStop();
+    const has = st.councils.length > 0;
+    $('#workspace').hidden = !has;
+    addBtn.textContent = st.councils.length === 1 && st.councils[0] === UK ? 'Pick a council' : '+ Add a council';
+    if (!has) { stopPlay(); document.title = 'Carspreading Explorer | Clean Cities'; return; }
+    const main = st.councils[0];
+    if (st.zoomFor !== main) { st.zoomFor = main; st.zoom = main.region === 'London' ? 'region' : 'uk'; }
+    document.title = `${st.councils.map(area).join(', ')} | Carspreading Explorer`;
+    renderBar(); renderRail(); renderAnswer(); renderStage();
+    document.documentElement.style.setProperty('--barh', `${$('#bar').offsetHeight}px`);
+  }
+  function renderBar() {
+    $('#chips').innerHTML = st.councils.map((p, i) => `<span class="cc-chip" style="--c:${COL.series[i]}">${esc(area(p))}${i === 0 ? ' <small>main</small>' : ''}${CC.noteLabel(p) ? ` <small class="note">${esc(CC.noteLabel(p))}</small>` : ''}${st.councils.length === 1 && p === UK ? '' : `<button type="button" data-rm="${i}" aria-label="Remove ${esc(area(p))}">×</button>`}</span>`).join('');
+    addBtn.disabled = st.councils.length >= 3;
+    addBtn.title = addBtn.disabled ? 'Compare up to 3 at once' : '';
+    if (addBtn.disabled) closeAdd();
+  }
+  function renderRail() {
+    $('#rail').innerHTML = GROUPS.map((g) => `<div class="grp"><div class="gq"><span class="n">${g.n}</span><h2>${g.q}</h2></div><p class="gsub">${g.sub}</p>
+      <ul>${g.items.map((id) => `<li><button type="button" data-m="${id}" aria-current="${id === st.m}">${esc(M[id].name)}</button></li>`).join('')}</ul></div>`).join('');
+    $('#mSel').innerHTML = GROUPS.map((g) => `<optgroup label="${g.n}. ${g.q}">${g.items.map((id) => `<option value="${id}" ${id === st.m ? 'selected' : ''}>${esc(M[id].name)}</option>`).join('')}</optgroup>`).join('');
+  }
+  function renderAnswer() {
+    const m = M[st.m], y = yEff(), main = st.councils[0], g = groupOf(st.m);
+    $('#crumb').textContent = `${g.n} · ${g.q} · ${m.name}`;
+    let a;
+    if (y === 0 && !m.latest) a = `${Nm(main)} at the end of 2014: <b>${esc(m.level ? m.level(main) : m.f(m.get(main, 0)))}</b>. Move the year slider forward to see the change.`;
+    else a = m.answer(main, y);
+    $('#answer').innerHTML = a;
+    const others = st.councils.slice(1);
+    $('#also').innerHTML = others.map((p, i) => {
+      const txt = m.short ? m.short(p, y) : m.latest ? m.f(m.get(p, y)) : `${m.f(m.get(p, 0))} → ${m.f(m.get(p, y))}`;
+      return `<span><i style="background:${COL.series[i + 1]}"></i><b>${esc(area(p))}</b> ${esc(txt)}${CC.noteLabel(p) ? ` <em class="note">(${esc(CC.noteLabel(p).toLowerCase())})</em>` : ''}</span>`;
+    }).join('');
+    $('#flags').innerHTML = st.councils.map(CC.fleetNote).join('');
+    renderPrint();
+  }
+
+  // ---------- chart builders ----------
+  const PSTYLE = { fontFamily: 'Montserrat, system-ui, sans-serif', fontSize: '12px', color: '#47566f', background: 'transparent', overflow: 'visible' };
+  function xTicks(w) {
+    const every = w >= 620 ? 1 : w >= 380 ? 2 : 4;
+    const gap = Math.max(every, w < 760 ? 2 : 1); // the last label ("2026*") is wider, so keep the one before it clear
+    return T.years.filter((d, i) => i === L || (i % every === 0 && L - i >= gap));
+  }
+  const yIdx = (d) => T.years.findIndex((x) => +x === +d);
+
+  function lineChart(m, series, w, h, { get = m.get, f = m.f, zero = m.zero, label = null, compact = false, domain = undefined } = {}) {
+    const y = yEff();
+    const rows = series.flatMap((s) => T.years.map((date, i) => ({ s, i, date, v: get(s.p, i) }))).filter((r) => r.v != null);
+    const agg = T.years.map((date, i) => {
+      const rs = rows.filter((r) => r.i === i);
+      return { date, v: d3.max(rs, (r) => r.v), title: `${T.label(i)}\n${rs.map((r) => `${r.s.name}: ${f(r.v)}`).join('\n')}` };
+    });
+    const marks = [Plot.ruleX([T.years[y]], { stroke: '#cfd6e3', strokeWidth: 1.5 })];
+    if (zero) marks.push(Plot.ruleY([0], { stroke: COL.uk, strokeDasharray: '5,4', strokeWidth: 1.5 }));
+    // draw refs first, main council last
+    const order = [...series].sort((a, b) => (a.kind === 'sel' ? 1 : 0) - (b.kind === 'sel' ? 1 : 0) || (b.idx ?? 9) - (a.idx ?? 9));
+    for (const s of order) {
+      const d = rows.filter((r) => r.s === s);
+      marks.push(Plot.line(d, { x: 'date', y: 'v', stroke: s.color, strokeWidth: s.kind === 'sel' ? (s.idx === 0 ? 3 : 2.25) : 1.75, curve: 'monotone-x', ...(s.dash ? { strokeDasharray: s.dash } : {}) }));
+      marks.push(Plot.dot(d.filter((r) => r.i === y), { x: 'date', y: 'v', fill: s.color, stroke: '#fff', strokeWidth: 1.5, r: compact ? 3 : 4 }));
+    }
+    marks.push(Plot.ruleX(agg, Plot.pointerX({ x: 'date', stroke: COL.ink3, strokeDasharray: '2,3' })));
+    marks.push(Plot.tip(agg, Plot.pointerX({ x: 'date', y: 'v', title: 'title', fontSize: 12 })));
+    return Plot.plot({
+      width: w, height: h, marginLeft: compact ? 44 : 58, marginRight: 14, marginTop: label ? 22 : 14, marginBottom: 28, style: PSTYLE,
+      x: { type: 'time', ticks: xTicks(w), tickFormat: (d) => T.yearShort(yIdx(d)), label: null },
+      y: { grid: true, nice: true, label, ...(domain ? { domain } : {}), tickFormat: (d) => (zero ? sgn(d, Math.abs(d) < 1 && d !== 0 ? 1 : 0) : fmt(d)) },
+      marks,
+    });
+  }
+
+  // Horizontal stacked bars (manual stacking) for one place, rows = snapshot years.
+  function stackBars(p, parts, w, { pctAxis = false, fmtV, title, big = false, after = null, rowH = 0 }) {
+    const y = yEff();
+    const idx = y === 0 ? [0] : [0, y];
+    const rows = [];
+    for (const i of idx) {
+      let x = 0;
+      for (const part of parts) {
+        const v = part.get(p, i) || 0;
+        rows.push({ yl: T.yearShort(i), i, x1: x, x2: x + v, v, part, title: `${area(p)}, ${T.label(i)}\n${part.name}: ${fmtV(v, p, i)}` });
+        x += v;
+      }
+    }
+    const max = pctAxis ? 100 : d3.max(rows, (r) => r.x2) || 1;
+    return Plot.plot({
+      width: w, height: idx.length * (rowH || (big ? 46 : 34)) + 34, marginLeft: 48, marginRight: after ? 84 : 14, marginTop: 6, marginBottom: 26, style: PSTYLE,
+      x: { domain: [0, max], label: null, tickFormat: (d) => (pctAxis ? `${d}%` : fmt(d)), ticks: Math.max(2, Math.floor(w / 80)), grid: true },
+      y: { domain: idx.map(T.yearShort), label: null, padding: 0.22 },
+      marks: [
+        Plot.barX(rows, { x1: 'x1', x2: 'x2', y: 'yl', fill: (d) => d.part.color, title: 'title', tip: { fontSize: 12 }, insetRight: 0.5 }),
+        Plot.text(rows.filter((r) => (r.x2 - r.x1) / max > (pctAxis ? 0.09 : 0.14)), { x: (d) => (d.x1 + d.x2) / 2, y: 'yl', text: (d) => (pctAxis ? pct(d.v, 0) : fmt(d.v)), fill: (d) => d.part.ink, fontWeight: 600, fontSize: big ? 13 : 11 }),
+        ...(after ? [Plot.text(idx, { x: max, y: (i) => T.yearShort(i), text: (i) => after(p, i), dx: 8, textAnchor: 'start', fill: COL.pinkInk || COL.navy, fontWeight: 700, fontSize: 13 })] : []),
+        Plot.ruleX([0], { stroke: COL.navy }),
+      ],
+    });
+  }
+  const BAND_PARTS = CC.BAND_NAMES.map((name, k) => ({ name, color: COL.bands[k], ink: k < 2 ? COL.navy : '#fff', get: (p, i) => p.bands[k][i] }));
+  const PU_PARTS = [
+    { name: 'Licensed as cars', color: COL.cars, ink: '#fff', get: puCars },
+    { name: 'Licensed as vans', color: COL.vans, ink: '#fff', get: puVans },
+  ];
+
+  function modelChart(p, w) {
+    const y = yEff();
+    const ms = topModels(p, y).filter((d) => d.n > 0 || d.n0 > 0);
+    if (!ms.length) return null;
+    const rows = ms.flatMap((d) => [
+      { model: d.model, x1: 0, x2: d.cars, part: PU_PARTS[0], v: d.cars, d },
+      { model: d.model, x1: d.cars, x2: d.n, part: PU_PARTS[1], v: d.vans, d },
+    ]).filter((r) => r.v > 0);
+    const title = (r) => `${r.d.model}, ${area(p)}, ${T.label(y)}\nAs cars: ${fmt(r.d.cars)} · as vans: ${fmt(r.d.vans)}\nTotal ${fmt(r.d.n)} (end of 2014: ${fmt(r.d.n0)})`;
+    return Plot.plot({
+      width: w, height: ms.length * 24 + 36, marginLeft: 118, marginRight: 40, marginTop: 4, marginBottom: 26, style: PSTYLE,
+      x: { label: null, grid: true, ticks: Math.max(2, Math.floor(w / 90)), tickFormat: (d) => fmt(d) },
+      y: { domain: ms.map((d) => d.model), label: null, padding: 0.25 },
+      marks: [
+        Plot.barX(rows, { x1: 'x1', x2: 'x2', y: 'model', fill: (r) => r.part.color, title, tip: { fontSize: 12 } }),
+        Plot.tickX(ms.filter((d) => d.n0 > 0), { x: 'n0', y: 'model', stroke: COL.navy, strokeWidth: 2, strokeDasharray: '2,2' }),
+        Plot.text(ms, { x: 'n', y: 'model', text: (d) => fmt(d.n), dx: 4, textAnchor: 'start', fill: COL.navy, fontWeight: 600, fontSize: 11 }),
+        Plot.ruleX([0], { stroke: COL.navy }),
+      ],
+    });
+  }
+
+  function fuelGrid(series) {
+    const keys = ['PHEV', 'BEV', 'ICE'];
+    const measures = [
+      { k: 'mass', name: 'Average weight', unit: 'kg', f: (v) => `${fmt(v)} kg` },
+      { k: 'H', name: 'Average height', unit: 'mm, model mix', f: (v) => `${fmt(v)} mm` },
+      { k: 'suv', name: 'SUV share', unit: '% of cars', f: (v) => pct(v) },
+    ];
+    return `<div class="fuelgrid">${measures.map((ms) => {
+      const max = d3.max(series.flatMap((s) => keys.map((k) => s.p.fuel[k][ms.k]))) || 1;
+      return `<div><h4>${ms.name} <small>${ms.unit}</small></h4>${series.map((s) => `<p class="fplace" style="--c:${s.color}"><i></i>${esc(s.name)}${fewPhev(s.p) ? ` <small class="few">only ${fmt(s.p.fuel.PHEV.n[L])} plug-in hybrids</small>` : ''}</p>${keys.map((k) => {
+        const v = s.p.fuel[k][ms.k];
+        const tt = `${s.name}, ${CC.FUEL_NAMES[k]}: ${v == null ? (ms.k === 'co2' ? 'no tailpipe CO2' : 'no data') : ms.f(v)}`;
+        return `<div class="frow ${v == null ? 'na' : ''}" title="${esc(tt)}" style="--c:${COL.fuel[k]}"><span class="lab">${SHORT_FUEL[k]}</span><span class="trk"><div style="width:${v == null ? 0 : (v / max) * 100}%"></div></span><span class="val">${v == null ? (ms.k === 'co2' ? 'zero' : '–') : esc(ms.f(v))}</span></div>`;
+      }).join('')}`).join('')}</div>`;
+    }).join('')}</div>`;
+  }
+
+  // ---------- side panels ----------
+  // thicker outlines than common.js draws by default, so 2014 and compared cars stay visible at small sizes
+  const side = (L, H, o) => CC.carSide(L, H, o).replace('stroke-width="18"', 'stroke-width="34"');
+  const topv = (L, W, o) => CC.carTop(L, W, o).replace('stroke-width="20"', 'stroke-width="40"');
+  function picturePanel(y) {
+    const sel = seriesList({ refs: false });
+    const main = sel[0].p;
+    const Ls = sel.flatMap((s) => [s.p.dim.L[y], s.p.dim.L[0]]);
+    const maxL = Math.max(...Ls), pad = 160, vbW = maxL + pad * 2;
+    const maxH = Math.max(...sel.flatMap((s) => [s.p.dim.H[y], s.p.dim.H[0]]));
+    const ground = maxH + 220, vbH = ground + 80;
+    let sv = `<line x1="0" x2="${vbW}" y1="${ground}" y2="${ground}" stroke="#b9c4d6" stroke-width="14"/>`;
+    // 1.5 m reference line
+    sv += `<line x1="0" x2="${vbW}" y1="${ground - 1500}" y2="${ground - 1500}" stroke="#dfe4ee" stroke-width="10" stroke-dasharray="40 40"/><text x="${vbW - 20}" y="${ground - 1540}" text-anchor="end" font-size="150" fill="#626f87" font-family="Montserrat">1.5 m</text>`;
+    sv += side(sel[0].p.dim.L[y], sel[0].p.dim.H[y], { x: pad, y: ground, fill: sel[0].color, opacity: 0.88 });
+    for (const s of sel.slice(1)) sv += side(s.p.dim.L[y], s.p.dim.H[y], { x: pad, y: ground, fill: 'none', stroke: s.color });
+    if (y !== 0) sv += side(main.dim.L[0], main.dim.H[0], { x: pad, y: ground, fill: 'none', stroke: COL.navy, dash: '70 50' });
+    const B = CC.BAY, bx = 160, by = 160;
+    let top = `<rect x="${bx}" y="${by}" width="${B.L}" height="${B.W}" fill="#f3f6fb"/>
+      <path d="M${bx + B.L + 120},${by} H${bx} V${by + B.W} H${bx + B.L + 120}" fill="none" stroke="#626f87" stroke-width="60"/>`;
+    const cx = bx + B.L / 2, cy = by + B.W / 2;
+    top += topv(sel[0].p.dim.L[y], sel[0].p.dim.W[y], { cx, cy, fill: sel[0].color, opacity: 0.88 });
+    for (const s of sel.slice(1)) top += topv(s.p.dim.L[y], s.p.dim.W[y], { cx, cy, fill: 'none', stroke: s.color });
+    if (y !== 0) top += topv(main.dim.L[0], main.dim.W[0], { cx, cy, fill: 'none', stroke: COL.navy, dash: '70 50' });
+    const gap = (B.W - main.dim.W[y]) / 2;
+    const d = (k) => sgn(main.dim[k][y] - main.dim[k][0]);
+    return `<h3>Picture it: the average car, to scale</h3>
+      <p class="key"><span style="--c:${sel[0].color}"><i class="f"></i>${esc(sel[0].name)}, ${T.yearShort(y)}</span>${sel.slice(1).map((s) => `<span style="--c:${s.color}"><i></i>${esc(s.name)}</span>`).join('')}${y !== 0 ? `<span><i class="d"></i>${esc(sel[0].name)}, 2014</span>` : ''}</p>
+      <div><p class="vlab">Side view</p><svg viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Side view of the average car in ${esc(area(main))}, ${fmt(main.dim.L[y])} mm long and ${fmt(main.dim.H[y])} mm high">${sv}</svg></div>
+      <div><p class="vlab">From above, in a 2.4 × 4.8 m parking bay</p><svg viewBox="0 0 ${B.L + 440} ${B.W + 320}" role="img" aria-label="Top view of the average car in a 2.4 by 4.8 metre parking bay">${top}</svg></div>
+      <div class="cap"><p><b>${esc(area(main))}, ${T.label(y)}, by model mix:</b> ${fmt(main.dim.H[y])} mm high, ${fmt(main.dim.W[y])} wide, ${fmt(main.dim.L[y])} long${y ? ` (${d('H')}, ${d('W')}, ${d('L')} mm since 2014)` : ''}. That leaves about ${fmt(gap / 10)} cm either side in a standard bay, counting body width only. With the mirrors out it is roughly 10 cm less each side, and the doors still have to open.</p>
+      <p>Sizes show the switch to bigger models (one size per model). ${pct(main.dim.cover[y])} of ${poss(main)} cars are matched to a model size.</p></div>`;
+  }
+  function heavyPanel() {
+    const main = st.councils[0];
+    const h = main.heavy || [];
+    const max = d3.max(h, (d) => d[1]) || 1;
+    return `<h3>Most common 2-tonne+ models in ${esc(area(main))}</h3>
+      <ul class="hvy">${h.map(([mdl, n]) => `<li><span>${esc(CC.title(mdl))}</span><span>${fmt(n)}</span><span class="b"><div style="width:${(n / max) * 100}%"></div></span></li>`).join('')}</ul>
+      <div class="cap"><p>Cars licensed, June 2026. At the end of 2014, ${pct(heavy(main, 0))} of ${poss(main)} cars weighed 2 tonnes or more; now ${pct(heavy(main, L))}. SUVs are ${pct(main.suv[L])} of cars.</p></div>`;
+  }
+
+  // ---------- map ----------
+  let GEO = null;
+  async function geo() {
+    if (GEO) return GEO;
+    let topo;
+    try {
+      const r = await fetch('../data/lad.topo.json');
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      topo = await r.json();
+    } catch (e) {
+      console.error('Map file failed to load', e);
+      return null; // callers show a message; next render tries again
+    }
+    const fc = topojson.feature(topo, topo.objects.lad);
+    for (const f of fc.features) {
+      const g = f.geometry; if (!g) continue;
+      const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      for (const poly of polys) if (d3.geoArea({ type: 'Polygon', coordinates: poly }) > 2 * Math.PI) poly.forEach((r) => r.reverse());
+    }
+    GEO = fc; return GEO;
+  }
+  const LA = T.places.filter((p) => p.type === 'la');
+  const byId = new Map(LA.map((p) => [p.id, p]));
+  const SEQ = ['#e4eef9', '#b9d5f1', '#82b5e8', '#4a90db', '#1f5fae', '#071e3d'];
+  const DIV = { th: [-6, -3, -1, 1, 3, 6], col: ['#0d4f9c', '#4f8fd6', '#a9cdf0', '#eceef3', '#f0bfe7', '#e07acf', '#b8329f'] };
+  // Bands come from the councils on screen: zoomed into a region, re-cut them on that region's own spread
+  // (London sits almost entirely in the top UK band otherwise, so the map reads as one dark block).
+  // Equal-group shading always finds a "top" and "bottom", even when every borough is nearly the same.
+  // When the middle 80% of values sit within 5% of each other, say so under the map.
+  function narrowNote(vals, noun = 'boroughs') {
+    const s = vals.filter((v) => Number.isFinite(v)).sort(d3.ascending);
+    if (s.length < 5) return '';
+    const lo = d3.quantileSorted(s, 0.1), hi = d3.quantileSorted(s, 0.9), mid = d3.quantileSorted(s, 0.5);
+    if (!(mid > 0) || lo <= 0) return '';
+    const spread = (hi - lo) / mid * 100;
+    return spread < 5 ? ` Most ${noun} are within ${spread < 1 ? 'about 1' : Math.round(spread)}% of each other, so the shading shows rank more than size.` : '';
+  }
+  function mapScale(m, region) {
+    const mm = m.map;
+    if (mm.diverging) return { scale: d3.scaleThreshold(DIV.th, DIV.col), th: DIV.th, col: DIV.col };
+    // In a region, cut on the latest year only, into six equal groups, so hotspots show even when boroughs are close.
+    // Pooling every year since 2014 left growing measures (height, plug-ins) almost all navy in 2026.
+    // Bands stay fixed while you play through the years, so earlier years read paler and the growth still shows.
+    const idx = m.latest || region ? [L] : d3.range(L + 1);
+    const pool = region ? LA.filter((p) => p.region === region) : LA;
+    const vals = pool.flatMap((p) => idx.map((i) => mm.get(p, i))).filter((v) => v != null && Number.isFinite(v));
+    const q = d3.scaleQuantile(vals, SEQ);
+    const th = q.quantiles();
+    return { scale: q, th, col: SEQ, narrow: region ? narrowNote(vals, region === 'London' ? 'boroughs' : 'councils') : '' };
+  }
+  async function drawMap(el, m, w, token) {
+    el.innerHTML = '<p class="maphint">Loading the map…</p>';
+    const fc = await geo();
+    if (token !== renderToken) return;
+    if (!fc) { el.innerHTML = '<p class="maphint">The map could not be loaded. Check your connection and reload, or use the Table tab.</p>'; return; }
+    const y = yEff(), mm = m.map, main = st.councils[0];
+    const regName = main.type === 'la' ? main.region : main.type === 'region' ? main.name : null;
+    const zoomRegion = st.zoom === 'region' && regName;
+    const { scale, th, col, narrow } = mapScale(m, zoomRegion ? regName : null);
+    const focus = zoomRegion ? fc.features.filter((f) => byId.get(f.properties.LAD24CD)?.region === regName) : fc.features;
+    const W = Math.round(w), H = Math.round(Math.min(Math.max(W * (zoomRegion ? 0.8 : 1.2), 360), 720));
+    const proj = d3.geoTransverseMercator().rotate([2, 0]).fitExtent([[10, 10], [W - 10, H - 10]], { type: 'FeatureCollection', features: focus });
+    const path = d3.geoPath(proj);
+    const sel = st.councils.filter((p) => p.type === 'la');
+    let paths = '';
+    for (const f of fc.features) {
+      const p = byId.get(f.properties.LAD24CD); const v = p ? mm.get(p, y) : null;
+      // zoomed into a region, councils outside it stay grey: the bands are cut on that region only
+      const out = zoomRegion && p?.region !== regName;
+      paths += `<path class="lad" data-id="${f.properties.LAD24CD}"${out ? ' data-out="1"' : ''} d="${path(f)}" fill="${out || v == null || !Number.isFinite(v) ? '#e6e8ec' : scale(v)}"/>`;
+    }
+    let outl = '', lbls = '';
+    sel.forEach((p) => {
+      const i = st.councils.indexOf(p);
+      const f = fc.features.find((x) => x.properties.LAD24CD === p.id); if (!f) return;
+      outl += `<path d="${path(f)}" fill="none" stroke="${COL.series[i]}" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
+      const [cx, cy] = path.centroid(f);
+      const v = mm.get(p, y);
+      lbls += `<text class="lbl" x="${cx}" y="${cy - 8}" text-anchor="middle">${esc(area(p))}${v == null ? '' : ` · ${esc(mm.f(v))}`}</text>`;
+    });
+    const fmtTh = (v) => mm.f(v);
+    const keys = col.map((c, k) => {
+      const lab = k === 0 ? `< ${fmtTh(th[0])}` : k === col.length - 1 ? `${fmtTh(th[k - 1])}+` : `${fmtTh(th[k - 1])}`;
+      return `<div class="k" style="--c:${c}"><i></i><span>${esc(lab)}</span></div>`;
+    }).join('');
+    const hasNA = LA.some((p) => { const v = mm.get(p, y); return v == null || !Number.isFinite(v); });
+    el.innerHTML = `<div class="maptools">
+        <div class="mlegend"><span class="t">${esc(mm.label)}${m.latest ? '' : `, ${T.label(y)}`}</span>${keys}${hasNA ? '<div class="k na" style="--c:#e6e8ec"><i></i><span>Too few</span></div>' : ''}</div>
+        ${regName ? `<div class="seg" role="group" aria-label="Map extent"><button type="button" data-z="uk" aria-pressed="${!zoomRegion}">Whole UK</button><button type="button" data-z="region" aria-pressed="${!!zoomRegion}">${esc(regName)}</button></div>` : ''}
+      </div>
+      <div class="mapwrap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Map of ${esc(mm.label)} by council. Selected councils are outlined.">${paths}${outl}${lbls}</svg><div class="tip" hidden></div></div>
+      <p class="maphint">Click a council on the map to add it to your comparison (up to 3). ${zoomRegion && !mm.diverging ? `Shading splits ${esc(regName)}'s councils into six equal groups by their ${esc(T.label(L))} figures, and keeps those bands for every year, so earlier years look paler. Shades don't match the whole-UK view.${esc(narrow)}` : 'Colours use the same bands for every year.'}</p>`;
+    const wrap = el.querySelector('.mapwrap'), tip = wrap.querySelector('.tip');
+    el.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { st.zoom = b.dataset.z; renderStage(); }));
+    wrap.addEventListener('pointermove', (e) => {
+      const t = e.target.closest('path.lad'); if (!t) { tip.hidden = true; return; }
+      const p = byId.get(t.dataset.id); if (!p) { tip.hidden = true; return; }
+      const v = mm.get(p, y);
+      if (t.dataset.out) tip.innerHTML = `<b>${esc(area(p))}</b>Outside ${esc(regName)}: switch to the UK map to compare`;
+      else tip.innerHTML = `<b>${esc(area(p))}</b>${v == null || !Number.isFinite(v) ? 'Too few to show' : esc(mm.f(v))}${CC.noteLabel(p) ? `<br><small style="color:var(--pink-ink);font-weight:600">${esc(CC.noteLabel(p))}</small>` : ''}<br><small>${st.councils.includes(p) ? 'Selected' : 'Click to add'}</small>`;
+      tip.hidden = false;
+      const r = wrap.getBoundingClientRect();
+      let x = e.clientX - r.left + 14, yy = e.clientY - r.top + 14;
+      if (x + tip.offsetWidth > r.width) x = e.clientX - r.left - tip.offsetWidth - 14;
+      if (yy + tip.offsetHeight > r.height) yy = e.clientY - r.top - tip.offsetHeight - 14;
+      tip.style.left = `${Math.max(0, x)}px`; tip.style.top = `${Math.max(0, yy)}px`;
+    });
+    wrap.addEventListener('pointerleave', () => { tip.hidden = true; });
+    wrap.addEventListener('click', (e) => { const t = e.target.closest('path.lad'); if (t) addCouncil(byId.get(t.dataset.id)); });
+  }
+
+  // ---------- table + CSV rows for the current view ----------
+  function currentRows() {
+    const m = M[st.m], y = yEff(), slug = CC.slug(`${m.g}-${m.id}-${st.councils.map(area).join('-')}`);
+    // every file starts with area name and code and ends with the fleet note, so a forwarded file keeps its caveats
+    const code = (p) => (p.type === 'la' ? p.id : '');
+    const note = (p) => CC.noteText(p);
+    if (st.v === 'map') {
+      const rows = [['Council', 'Area code', 'Region', `${m.map.label}${m.latest ? '' : `, ${T.label(y)}`}`, 'Note']];
+      for (const p of [...LA].sort((a, b) => a.name.localeCompare(b.name))) { const v = m.map.get(p, y); rows.push([area(p), p.id, p.region, v == null || !Number.isFinite(v) ? 'too few to show' : r1(v), note(p)]); }
+      return { name: `carspreading-map-${CC.slug(m.id)}-${T.snapshots[y].replace(' ', '')}.csv`, rows };
+    }
+    const S = seriesList({ refs: m.refs });
+    const allS = seriesList();
+    if (m.kind === 'line') {
+      const rows = [['Area', 'Area code', 'Measure', ...T.years.map((d, i) => T.label(i)), 'Note']];
+      for (const s of allS) rows.push([s.name, code(s.p), m.title, ...T.years.map((d, i) => r1(m.get(s.p, i))), note(s.p)]);
+      return { name: `carspreading-${slug}.csv`, rows };
+    }
+    if (m.kind === 'all4') {
+      const rows = [['Area', 'Area code', 'Measure', ...T.years.map((d, i) => T.label(i)), 'Note']];
+      const ch = st.dm === 'change', rel = (a) => (ch ? a.map((v) => v - a[0]) : a), tag = ch ? ', change since 2014' : '';
+      for (const s of allS) for (const [k, lab] of [['H', 'Average height, model mix (mm)'], ['W', 'Average width, model mix (mm)'], ['L', 'Average length, model mix (mm)']]) rows.push([s.name, code(s.p), lab + tag, ...rel(s.p.dim[k]), note(s.p)]);
+      for (const s of allS) rows.push([s.name, code(s.p), 'Average car weight, mass in service (kg)' + tag, ...rel(s.p.mass), note(s.p)]);
+      return { name: `carspreading-${slug}.csv`, rows };
+    }
+    if (m.kind === 'bands') {
+      const rows = [['Area', 'Area code', 'Snapshot', ...CC.BAND_NAMES.map((b) => `Cars ${b.toLowerCase()} (%)`), 'Note']];
+      for (const s of S) for (const i of [...new Set([0, y])]) rows.push([s.name, code(s.p), T.label(i), ...s.p.bands.map((b) => b[i]), note(s.p)]);
+      return { name: `carspreading-${slug}-${T.snapshots[y].replace(' ', '')}.csv`, rows };
+    }
+    if (m.kind === 'pusplit') {
+      const rows = [['Area', 'Area code', 'Snapshot', 'Pick-ups licensed as cars', 'Pick-ups licensed as vans', 'Pick-ups total', 'Licensed as vans (%)', 'Note']];
+      for (const s of S) for (const i of [...new Set([0, y])]) { const n = puTot(s.p, i); rows.push([s.name, code(s.p), T.label(i), puCars(s.p, i), puVans(s.p, i), n, n ? r1((puVans(s.p, i) / n) * 100) : '', note(s.p)]); }
+      return { name: `carspreading-${slug}-${T.snapshots[y].replace(' ', '')}.csv`, rows };
+    }
+    if (m.kind === 'pumodel') {
+      const rows = [['Area', 'Area code', 'Pick-up model', `Licensed as cars, ${T.label(y)}`, `Licensed as vans, ${T.label(y)}`, `Total, ${T.label(y)}`, 'Total, end of 2014', 'Note']];
+      for (const s of S) for (const d of topModels(s.p, y)) rows.push([s.name, code(s.p), d.model, d.cars, d.vans, d.n, d.n0, note(s.p)]);
+      return { name: `carspreading-${slug}-${T.snapshots[y].replace(' ', '')}.csv`, rows };
+    }
+    if (m.kind === 'fuel') {
+      const rows = [['Area', 'Area code', 'Fuel type', 'Cars, June 2026', 'Average weight, mass in service (kg)', 'Average height, model mix (mm)', 'SUVs (% of these cars)', 'Note']];
+      for (const s of S) for (const k of ['PHEV', 'BEV', 'ICE']) { const f = s.p.fuel[k]; rows.push([s.name, code(s.p), CC.FUEL_NAMES[k], f.n[L], f.mass, f.H, f.suv, note(s.p)]); }
+      return { name: `carspreading-${slug}.csv`, rows };
+    }
+    return null;
+  }
+  // size figures cover about 95% of cars everywhere; only say so for areas well below that
+  function lowCoverNote(allS, y) {
+    const low = allS.filter((s) => s.p.dim.cover[y] < 90);
+    if (!low.length) return '';
+    return `<p class="note">Sizes cover fewer cars here: ${low.map((s) => `${esc(s.name)} ${pct(s.p.dim.cover[y])}`).join(', ')} of cars matched to a model size (about 95% across the UK).</p>`;
+  }
+  // compact table for the Table tab
+  function tableHTML() {
+    const m = M[st.m], y = yEff();
+    const allS = seriesList();
+    if (m.kind === 'line') {
+      const rows = [['Area', T.label(0), T.label(y), 'Change']];
+      for (const s of allS) { const a = m.get(s.p, 0), b = m.get(s.p, y); rows.push([s.name, m.f(a), m.f(b), m.d ? m.d(b - a) : '']); }
+      if (m.id === 'putotal' || m.id === 'cars') rows[0].push('Change (%)'), allS.forEach((s, j) => rows[j + 1].push(`${sgn(growth(m.get(s.p, 0), m.get(s.p, y)), 0)}%`));
+      if (m.id === 'phev') rows[0].push('Share of cars'), allS.forEach((s, j) => rows[j + 1].push(`${pctTiny(phevShare(s.p, 0))} → ${pct(phevShare(s.p, y))}`));
+      return CC.table(rows, { caption: `${m.title}. Download CSV for every year.` }) + (isSize(m) ? lowCoverNote(allS, y) : '');
+    }
+    if (m.kind === 'all4') {
+      const rows = [['Area', 'Height', 'Width', 'Length', 'Weight']];
+      if (st.dm === 'size') {
+        const a = (arr, u) => `${fmt(arr[0])} → ${fmt(arr[y])} ${u}`;
+        for (const s of allS) { const p = s.p; rows.push([s.name, a(p.dim.H, 'mm'), a(p.dim.W, 'mm'), a(p.dim.L, 'mm'), a(p.mass, 'kg')]); }
+        return CC.table(rows, { caption: `Model-mix size, end of 2014 → ${T.label(y)}` }) + lowCoverNote(allS, y);
+      }
+      for (const s of allS) { const p = s.p; rows.push([s.name, `${sgn(p.dim.H[y] - p.dim.H[0])} mm`, `${sgn(p.dim.W[y] - p.dim.W[0])} mm`, `${sgn(p.dim.L[y] - p.dim.L[0])} mm`, `${sgn(p.mass[y] - p.mass[0])} kg`]); }
+      return CC.table(rows, { caption: `Change from the end of 2014 to ${T.label(y)}` }) + lowCoverNote(allS, y);
+    }
+    // on screen, drop the CSV-only columns (area code, long fleet note): the notes sit above the chart
+    const r = currentRows();
+    const drop = new Set(['Area code', 'Note']);
+    const keep = r.rows[0].map((h, i) => (drop.has(h) ? -1 : i)).filter((i) => i >= 0);
+    const rows = r.rows.map((row) => keep.map((i) => row[i]));
+    return CC.table(rows, { caption: m.title });
+  }
+
+  // ---------- stage ----------
+  let renderToken = 0;
+  function renderStage() {
+    if (!st.councils.length) return;
+    const token = ++renderToken;
+    const m = M[st.m], y = yEff();
+    tabBtns.forEach((b) => { const on = b.dataset.v === st.v; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) $('#view').setAttribute('aria-labelledby', b.id); });
+    const isDim = isSize(m);
+    $('#dmrow').hidden = !isDim;
+    $('#throw').hidden = m.id !== 'thresh';
+    document.querySelectorAll('#throw [data-th]').forEach((b) => { const on = b.dataset.th === st.th; b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
+    if (isDim) document.querySelectorAll('#dmrow [data-dm]').forEach((b) => { const on = b.dataset.dm === st.dm; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    $('#ttl').textContent = st.v === 'map' ? `${m.map.label}${m.latest ? '' : `, ${T.label(y)}`}` : m.title;
+    // slider
+    yr.value = y; yr.disabled = !!m.latest; $('#play').disabled = !!m.latest;
+    $('#yearrow').classList.toggle('off', !!m.latest);
+    $('#yearOut').textContent = m.latest ? 'June 2026 only: DfT gives these for the latest snapshot' : T.label(y);
+    // legend
+    const S = seriesList({ refs: m.refs });
+    let leg = '';
+    if (st.v === 'chart' && (m.kind === 'line' || m.kind === 'all4')) {
+      leg = S.map((s) => `<span><i class="ln ${s.dash ? 'dash' : ''}" style="--c:${s.color}"></i>${esc(s.name)}</span>`).join('');
+      if (m.zero) leg += `<span><i class="ln dash" style="--c:${COL.uk}"></i>UK average (zero)</span>`;
+      if (!m.refs) leg += '<span>Region and UK are in the table: their counts are on a different scale.</span>';
+    } else if (st.v === 'chart' && m.kind === 'bands') leg = BAND_PARTS.map((b) => `<span><i class="sw" style="--c:${b.color}"></i>${b.name}</span>`).join('');
+    else if (st.v === 'chart' && (m.kind === 'pusplit' || m.kind === 'pumodel')) leg = PU_PARTS.map((b) => `<span><i class="sw" style="--c:${b.color}"></i>${b.name}</span>`).join('') + (m.kind === 'pumodel' ? `<span><i class="ln dash" style="--c:${COL.navy}"></i>Total at end of 2014</span>` : '');
+    else if (st.v === 'chart' && m.kind === 'fuel') leg = ['PHEV', 'BEV', 'ICE'].map((k) => `<span><i class="sw" style="--c:${COL.fuel[k]}"></i>${CC.FUEL_NAMES[k]}</span>`).join('');
+    $('#legend').innerHTML = leg; $('#legend').hidden = !leg;
+    // side panel
+    const side = $('#side');
+    const sideKind = st.v === 'map' ? null : m.pic ? 'pic' : m.side === 'heavy' ? 'heavy' : null;
+    side.hidden = !sideKind; $('#view').classList.toggle('pic', !!sideKind);
+    side.className = `side${sideKind === 'pic' ? ' two' : ''}`;
+    if (sideKind === 'pic') side.innerHTML = picturePanel(y);
+    else if (sideKind === 'heavy') side.innerHTML = heavyPanel();
+    // main view
+    const el = $('#chart');
+    el.innerHTML = '';
+    const w = Math.max(240, el.clientWidth || 600);
+    const h = w < 560 ? 270 : 360;
+    if (st.v === 'table') { el.innerHTML = `<div class="cc-tablewrap">${tableHTML()}</div>`; return; }
+    if (st.v === 'map') { drawMap(el, m, w, token); return; }
+    if (m.kind === 'line') {
+      // height, width and length share one scale (as in the 'All four' view), so the three charts compare fairly
+      let dom, zero;
+      if (isSize(m) && st.dm === 'change') { const vals = S.flatMap((x) => ['H', 'W', 'L'].flatMap((k) => x.p.dim[k].map((v) => v - x.p.dim[k][0]))); dom = [Math.min(0, ...vals), Math.max(0, ...vals)]; zero = true; }
+      else if (isSize(m)) { // actual size: a window of +/-5% around the UK so a 1% gap between places looks like 1%, not a cliff
+        const k = { height: 'H', width: 'W', length: 'L' }[m.id], vals = S.flatMap((x) => x.p.dim[k]), mid = UK.dim[k][L];
+        dom = [Math.min(mid * 0.95, ...vals), Math.max(mid * 1.05, ...vals)]; zero = false; }
+      el.append(lineChart(m, S, w, h, { label: null, zero, domain: dom }));
+      if (m.id === 'thresh') el.insertAdjacentHTML('beforeend', '<p class="note">Share of cars with a known weight. Weight is DfT\'s mass in service (ready to drive, with a driver). Real schemes may use a different weight, such as the figure on the registration document, so check the definition before quoting a scheme. Paris applies its limits to visitors\' cars, not residents\'; "Paris-style" here only borrows its thresholds.</p>');
+      if (m.id === 'thresh') {
+        const p0 = st.councils[0], key = p0 === UK ? 'uk' : (p0.name.includes(',') ? p0.id : p0.name).toLowerCase();
+        const lim = { 16: 'b=1600', 18: 'b=1800', 20: 'b=2000', paris: 'b=1600&ev=400' }[st.th] || 'b=2000';
+        el.insertAdjacentHTML('beforeend', `<p class="note"><a href="goal.html#c=${encodeURIComponent(key)}&${lim}">Set your own limit and goal for ${esc(area(p0))} →</a> See whether the current trend gets there.</p>`);
+      }
+      if (isSize(m)) {
+        // Coverage drift: the share of cars with a known size rises over time, so part of a small change can be coverage, not cars.
+        const p0 = st.councils[0], c0 = p0.dim.cover[0], c1 = p0.dim.cover[y], drift = c1 - c0;
+        const driftTxt = Math.abs(drift) >= 2 ? ` That share moved from ${pct(c0)} at the end of 2014, so treat changes of a few millimetres with care: part may be coverage, not cars.` : '';
+        el.insertAdjacentHTML('beforeend', `<p class="note">The switch to bigger models: one fixed size per model. ${pct(c1)} of ${poss(p0)} cars matched.${driftTxt}</p>`);
+      }
+    } else if (m.kind === 'all4') {
+      const box = document.createElement('div'); box.className = 'minis'; el.append(box);
+      const cw = w >= 560 ? Math.floor((w - 24) / 2) : w;
+      // weight first, then height and width; length last because it has barely moved
+      const parts = [['mass', 'Weight', 'kg'], ['H', 'Height', 'mm'], ['W', 'Width', 'mm'], ['L', 'Length', 'mm']];
+      const size = st.dm === 'size';
+      // the three mm panels share one scale, so a small wobble in length does not look as big as the rise in height
+      const mmVals = S.flatMap((s) => ['H', 'W', 'L'].flatMap((k) => s.p.dim[k].map((v) => v - s.p.dim[k][0])));
+      const mmDom = [Math.min(0, ...mmVals), Math.max(0, ...mmVals)];
+      for (const [k, lab, u] of parts) {
+        const d = document.createElement('div'); d.className = 'mini';
+        if (size) {
+          // actual size: each panel on its own scale (a window around the UK so differences between places read fairly)
+          const lvl = k === 'mass' ? (p, i) => p.mass[i] : (p, i) => p.dim[k][i];
+          const arr = (p) => (k === 'mass' ? p.mass : p.dim[k]);
+          const vals = S.flatMap((x) => arr(x.p)), mid = arr(UK)[L];
+          d.innerHTML = `<h4>${lab} <small>actual size, ${u}${k === 'mass' ? '' : ', model mix'}</small></h4>`;
+          d.append(lineChart(m, S, cw, 190, { get: lvl, f: (v) => `${fmt(v)} ${u}`, zero: false, compact: true, domain: [Math.min(mid * 0.95, ...vals), Math.max(mid * 1.05, ...vals)] }));
+        } else {
+          const get = k === 'mass' ? (p, i) => p.mass[i] - p.mass[0] : (p, i) => p.dim[k][i] - p.dim[k][0];
+          d.innerHTML = `<h4>${lab} <small>change since 2014, ${u}${k === 'mass' ? '' : ', model mix, shared scale'}</small></h4>`;
+          d.append(lineChart(m, S, cw, 190, { get, f: (v) => `${sgn(v)} ${u}`, zero: true, compact: true, domain: k === 'mass' ? undefined : mmDom }));
+        }
+        box.append(d);
+      }
+    } else if (m.kind === 'bands' || m.kind === 'pusplit' || m.kind === 'pumodel') {
+      const box = document.createElement('div'); box.className = 'minis'; el.append(box);
+      const list = m.kind === 'pumodel' ? [...S, ...(st.councils.includes(UK) ? [] : [{ p: UK, name: 'United Kingdom', color: COL.uk }])] : S;
+      const n = list.length, cols = m.kind === 'bands' || m.kind === 'pusplit' ? 1 : w >= 760 && m.kind !== 'pumodel' ? 2 : w >= 640 && m.kind === 'pumodel' ? 2 : 1;
+      if (cols === 1) box.style.gridTemplateColumns = '1fr';
+      const cw = Math.floor((w - 24 * (cols - 1)) / cols);
+      for (const s of list) {
+        const d = document.createElement('div'); d.className = 'mini';
+        const tot = m.kind === 'bands' ? '' : `<small>${fmt(puTot(s.p, y))} pick-ups, ${T.label(y)}</small>`;
+        d.innerHTML = `<h4 style="--c:${s.color}"><i></i>${esc(s.name)} ${tot}</h4>`;
+        let svg;
+        if (m.kind === 'bands') svg = stackBars(s.p, BAND_PARTS, cw, { pctAxis: true, fmtV: (v) => pct(v), big: true, after: (p, i) => `2 t+ ${pct(heavy(p, i))}` });
+        else if (m.kind === 'pusplit') svg = puTot(s.p, 0) + puTot(s.p, y) ? stackBars(s.p, PU_PARTS, cw, { big: true, rowH: 64, fmtV: (v, p, i) => `${fmt(v)} (${pct((v / (puTot(p, i) || 1)) * 100, 0)})` }) : null;
+        else svg = modelChart(s.p, cw);
+        if (svg) d.append(svg); else d.insertAdjacentHTML('beforeend', '<p class="empty">No pick-ups of the 11 models.</p>');
+        box.append(d);
+      }
+      if (m.kind === 'pumodel' && n) el.insertAdjacentHTML('beforeend', '<p class="note">Each panel has its own scale. The 11 named pick-up models, whether licensed as cars or as vans (licensed vehicles in the DfT extract).</p>');
+    } else if (m.kind === 'fuel') {
+      const list = [...seriesList({ refs: false }), ...(st.councils.includes(UK) ? [] : [{ p: UK, name: 'United Kingdom', color: COL.uk }])];
+      el.innerHTML = fuelGrid(list) + '<p class="note">Height is model mix. Where an area has fewer than ' + FEW_PHEV + ' plug-in hybrids, their averages rest on a handful of cars.</p>';
+    }
+  }
+
+  // ---------- print summary ----------
+  function renderPrint() {
+    // councils, then the first council's region, then the UK, so the printout has the same benchmarks as the screen
+    const reg = T.regionOf(st.councils[0]);
+    const cols = [...st.councils, ...(reg && !st.councils.includes(reg) ? [reg] : []), ...(st.councils.includes(UK) ? [] : [UK])];
+    const row = (lab, f) => [lab, ...cols.map(f)];
+    const rows = [
+      ['', ...cols.map((p) => (p === reg ? `${p.name} (region)` : area(p)))],
+      row('Cars licensed, 2014 → 2026', (p) => `${fmt(p.cars[0])} → ${fmt(p.cars[L])} (${sgn(growth(p.cars[0], p.cars[L]), 0)}%)`),
+      row('Average car weight, June 2026', (p) => `${fmt(p.mass[L])} kg`),
+      row('Weight vs UK average', (p) => (p === UK ? '–' : `${sgn(vsUK(p, L), 1)}%`)),
+      row('Cars of 2 t or more, 2014 → 2026', (p) => `${pct(heavy(p, 0))} → ${pct(heavy(p, L))}`),
+      row('SUVs, share of cars', (p) => `${pct(p.suv[0])} → ${pct(p.suv[L])}`),
+      row('Height, model mix (since 2014)', (p) => `${fmt(p.dim.H[L])} mm (${sgn(p.dim.H[L] - p.dim.H[0])})`),
+      row('Width, model mix (since 2014)', (p) => `${fmt(p.dim.W[L])} mm (${sgn(p.dim.W[L] - p.dim.W[0])})`),
+      row('Length, model mix (since 2014)', (p) => `${fmt(p.dim.L[L])} mm (${sgn(p.dim.L[L] - p.dim.L[0])})`),
+      row('Cars matched to a model size, 2014 → 2026', (p) => `${pct(p.dim.cover[0])} → ${pct(p.dim.cover[L])}`),
+      row('Pick-ups, 2014 → 2026', (p) => `${fmt(puTot(p, 0))} → ${fmt(puTot(p, L))}${puTot(p, 0) ? ` (${sgn(growth(puTot(p, 0), puTot(p, L)), 0)}%)` : ''}`),
+      row('Pick-ups licensed as vans', (p) => (puTot(p, L) ? pctVans(puVans(p, L), puTot(p, L)) : '–')),
+      row('Plug-in hybrids, 2014 → 2026', (p) => `${fmt(p.fuel.PHEV.n[0])} → ${fmt(p.fuel.PHEV.n[L])}`),
+      row('Plug-in hybrids, share of cars', (p) => `${pctTiny(phevShare(p, 0))} → ${pct(phevShare(p, L))}`),
+      row('Plug-in hybrids that are SUVs', (p) => (fewPhev(p) ? 'too few to say' : pct(p.fuel.PHEV.suv))),
+      row('Plug-in hybrid weight', (p) => (fewPhev(p) ? 'too few to say' : `${fmt(p.fuel.PHEV.mass)} kg`)),
+      row('Note', (p) => CC.noteLabel(p) || '–'),
+    ];
+    const el = $('#prsum');
+    el.innerHTML = `<h1>Carspreading: ${esc(st.councils.map(area).join(', '))}</h1>
+      <p class="sub">Licensed cars, end of 2014 to June 2026. Source: DfT licensed vehicle stock, custom extract for Clean Cities. Printed from the Carspreading explorer on ${esc(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}: <span style="word-break:break-all">${esc(location.href)}</span></p>
+      <p class="sub">Sizes are model mix (one fixed size per model); the share of cars matched to a size is in the table, and a rising share means small size changes can partly reflect coverage.</p>
+      <div class="cc-tablewrap">${CC.table(rows)}</div>
+      <div class="prcharts"><div><h3>Average car weight (kg)</h3><div id="pc1"></div></div><div><h3>Cars of 2 tonnes or more (%)</h3><div id="pc2"></div></div></div>
+      ${st.councils.map(CC.fleetNote).join('')}
+      <h3 style="font-size:10pt;margin:10px 0 4px">How these figures work</h3>${CC.method(T)}`;
+    const S = seriesList();
+    const keep = st.y; st.y = L; // print charts always run to the latest snapshot
+    try {
+      el.querySelector('#pc1').append(lineChart(M.mass, S, 330, 190, { compact: true }));
+      el.querySelector('#pc2').append(lineChart(M.heavy, S, 330, 190, { compact: true }));
+    } finally { st.y = keep; }
+  }
+
+  // ---------- London hotspots ----------
+  const LON = LA.filter((p) => p.region === 'London');
+  const LONREG = T.find('London');
+  const mm = (v) => `${fmt(v)} mm`;
+  const HM = {
+    height: { g: 1, name: 'Height', long: 'average car height (model mix)', get: (p, i) => p.dim.H[i], f: mm, fd: (v) => `${sgn(v)} mm`, ex: 'height' },
+    mass: { g: 2, name: 'Weight', long: 'average car weight', get: (p, i) => p.mass[i], f: (v) => `${fmt(v)} kg`, fd: (v) => `${sgn(v)} kg`, ex: 'mass' },
+    heavy: { g: 2, name: '2-tonne+ cars', long: 'cars weighing 2 tonnes or more', get: (p, i) => heavy(p, i), f: (v) => pct(v), fd: (v) => `${sgn(v, 1)} pts`, unit: ' of cars', ex: 'heavy' },
+    pu10k: { g: 3, name: 'Pick-ups per 10,000', long: 'pick-ups per 10,000 cars and vans', get: (p, i) => (puTot(p, i) / ((p.cars[i] + p.lgv[i]) || 1)) * 1e4, f: (v) => fmt(v, 1), fd: (v) => sgn(v, 1), unit: ' per 10,000 cars and vans', ex: 'putotal' },
+    pu: { g: 3, name: 'Pick-ups', long: 'pick-ups (number, cars and vans)', get: (p, i) => puTot(p, i), f: (v) => fmt(v), fd: (v) => sgn(v), unit: ' pick-ups', ex: 'putotal', count: true },
+    phev: { g: 4, name: 'Plug-in hybrids', long: 'plug-in hybrids as a share of cars', get: (p, i) => phevShare(p, i), f: (v) => pct(v), fd: (v) => `${sgn(v, 1)} pts`, unit: ' of cars', ex: 'phev' },
+    phevsuv: { g: 4, name: 'PHEVs that are SUVs', long: 'plug-in hybrids that are SUVs', get: (p) => p.fuel.PHEV.suv, f: (v) => pct(v, 0), latest: true, unit: ' of plug-in hybrids', ex: 'fuel' },
+  };
+  const HM_ORDER = ['height', 'mass', 'heavy', 'pu10k', 'pu', 'phev', 'phevsuv'];
+  const hs = { m: 'pu10k', y: L, mode: 'level', hideFleet: false };
+  // Fleet marking switched off for now (2 Dec 2026, user): every borough ranked the same. Set true to bring back hatching, the Fleet tag and the podium exclusion.
+  const HOT_FLEET = false;
+  const isFleet = (p) => HOT_FLEET && !!p.flag;
+  let hPlayT = null, hHover = null;
+  const hY = () => (HM[hs.m].latest ? L : hs.y);
+  const hChange = () => hs.mode === 'change' && !HM[hs.m].latest;
+  const hVal = (p) => { const m = HM[hs.m], y = hY(); const v = hChange() ? m.get(p, y) - m.get(p, 0) : m.get(p, y); return v == null || !Number.isFinite(v) ? null : v; };
+  const hF = (v) => (v == null ? '–' : hChange() ? HM[hs.m].fd(v) : HM[hs.m].f(v));
+  // London reference: for counts, London's own figure is a total, so compare with the average borough instead.
+  function hRef() {
+    if (!HM[hs.m].count) return { v: hVal(LONREG), long: 'the London average', short: 'London' };
+    const v = LON.map(hVal).filter((x) => x != null);
+    return { v: v.length ? d3.mean(v) : null, long: 'the average London borough', short: 'Avg borough' };
+  }
+  // "2.7 times" for big gaps on shares and counts; a plain % above/below otherwise, and always for kg and mm.
+  function hVs(v, ref, short = false) {
+    if (v == null || !ref) return '';
+    const ratio = v / ref, abs = hs.m === 'height' || hs.m === 'mass';
+    if (!abs && ratio >= 1.5) return short ? `${fmt(ratio, 1)}× ${hRef().short.toLowerCase() === 'london' ? 'London average' : 'average borough'}` : `<b>${fmt(ratio, 1)} times</b>`;
+    const d = (ratio - 1) * 100, n = fmt(Math.abs(d), Math.abs(d) < 1 ? 1 : 0);
+    if (short) return `${d >= 0 ? '+' : '−'}${n}% vs ${hRef().short.toLowerCase() === 'london' ? 'London' : 'average borough'}`;
+    return `<b>${n}% ${d >= 0 ? 'above' : 'below'}</b>`;
+  }
+  function hRanked() {
+    return LON.filter((p) => !(hs.hideFleet && p.flag)).map((p) => ({ p, v: hVal(p) })).filter((d) => d.v != null)
+      .sort((a, b) => b.v - a.v || a.p.name.localeCompare(b.p.name)).map((d, k) => ({ ...d, r: k + 1 }));
+  }
+  function saveHot(replace = false) {
+    const parts = ['view=london', `hm=${hs.m}`];
+    if (hs.y !== L) parts.push(`y=${hs.y}`);
+    if (hs.mode !== 'level') parts.push(`hc=${hs.mode}`);
+    if (hs.hideFleet) parts.push('hf=1');
+    const h = `#${parts.join('&')}`;
+    if (location.hash === h) return;
+    if (replace) history.replaceState(null, '', h); else history.pushState(null, '', h);
+  }
+  function hStop() { if (hPlayT) { clearInterval(hPlayT); hPlayT = null; $('#hPlay').textContent = '▶'; $('#hPlay').setAttribute('aria-label', 'Play through the years'); } }
+  $('#hMeas').addEventListener('click', (e) => { const b = e.target.closest('button[data-hm]'); if (!b || b.dataset.hm === hs.m) return; hs.m = b.dataset.hm; saveHot(); renderHot(); });
+  $('#hMode').addEventListener('change', (e) => { hs.mode = e.target.value; saveHot(); renderHot(); });
+  
+  $('#hYear').max = L;
+  $('#hYear').addEventListener('input', (e) => { hStop(); hs.y = +e.target.value; saveHot(true); renderHot(); });
+  $('#hPlay').addEventListener('click', () => {
+    if (hPlayT) { hStop(); return; }
+    if (hs.y >= L) hs.y = 0;
+    $('#hPlay').textContent = '❚❚'; $('#hPlay').setAttribute('aria-label', 'Pause');
+    renderHot();
+    hPlayT = setInterval(() => { if (hs.y >= L) { hStop(); saveHot(true); return; } hs.y++; renderHot(); }, 650);
+  });
+  $('#hPrint').addEventListener('click', () => window.print());
+  $('#hDl').addEventListener('click', () => {
+    const m = HM[hs.m], y = hY(), what = `${m.long}${hChange() ? ', change since end of 2014' : ''}`;
+    const rows = [['Rank', 'Borough', 'Area code', `${what} (${T.label(y)})`]];
+    hRanked().forEach((d) => rows.push([d.r, d.p.name, d.p.id, r1(d.v)]));
+    rows.push(['', 'London', '', r1(hVal(LONREG))], ['', 'United Kingdom', '', r1(hVal(UK))]);
+    CC.download(`london-hotspots-${CC.slug(hs.m)}-${hs.mode}-${T.snapshots[y].replace(' ', '')}.csv`, rows);
+  });
+  function openBorough(p) {
+    hStop(); st.mode = 'explore'; st.councils = [p]; st.m = HM[hs.m].ex; st.y = L; st.v = 'chart';
+    save(); render(); window.scrollTo(0, 0);
+  }
+
+  let hotToken = 0;
+  async function renderHot() {
+    const m = HM[hs.m], y = hY(), chg = hChange();
+    document.title = 'London hotspots | Carspreading Explorer';
+    $('#hMeas').innerHTML = HM_ORDER.map((id) => `<button type="button" data-hm="${id}" aria-pressed="${id === hs.m}"><span class="n">${HM[id].g}</span>${esc(HM[id].name)}</button>`).join('');
+    $('#hMode').value = m.latest ? 'level' : hs.mode; $('#hMode').disabled = !!m.latest;
+    const yr = $('#hYear'); yr.value = y; yr.disabled = !!m.latest;
+    $('#hYr').classList.toggle('off', !!m.latest);
+    $('#hYearOut').textContent = m.latest ? 'June 2026 only' : T.label(y).replace(/^end of/, 'End of');
+
+    const R = hRanked(), ref = hRef(), lon = ref.v, uk = m.count ? null : hVal(UK);
+    const clean = R.filter((d) => !isFleet(d.p));
+    const top = clean[0];
+    const when = chg ? `between the end of 2014 and ${T.label(y)}` : (y === L ? 'in June 2026' : `at the ${T.label(y)}`);
+    if (!top) $('#hAnswer').innerHTML = 'No borough has figures for this measure.';
+    else if (chg) $('#hAnswer').innerHTML = `<b>${esc(top.p.name)}</b> saw the biggest rise in ${esc(m.long)} ${when}: <b>${esc(hF(top.v))}</b>, against ${esc(hF(lon))} for ${m.count ? 'the average London borough' : 'London as a whole'}.`;
+    else {
+      const vs = hVs(top.v, lon);
+      $('#hAnswer').innerHTML = `<b>${esc(top.p.name)}</b> is London's hotspot for ${esc(m.long)} ${when}: <b>${esc(hF(top.v))}</b>${esc(m.unit || '')}${vs ? `, ${vs} ${m.count ? `the average London borough's ${esc(hF(lon))}` : `${ref.long} of ${esc(hF(lon))}`}` : ''}.`;
+    }
+    $('#hPodium').innerHTML = clean.slice(0, 3).map((d, k) => `<button type="button" data-id="${esc(d.p.id)}"><span class="r">No. ${k + 1}${d.r !== k + 1 ? ` <small style="font:600 11px var(--body);color:var(--ink-3)">(${d.r} incl. fleet)</small>` : ''}</span><span class="nm">${esc(d.p.name)}</span><span class="v">${esc(hF(d.v))}</span><span class="x">${lon && !chg ? esc(hVs(d.v, lon, true)) : `${esc(ref.short)} ${esc(hF(lon))}`}</span></button>`).join('');
+    $('#hTitle').textContent = `${m.long.replace(/^./, (c) => c.toUpperCase())}${chg ? ', change since 2014' : ''}, ${m.latest ? 'June 2026' : T.label(y)}`;
+    $('#hRefs').innerHTML = m.count
+      ? `Average borough <b style="color:var(--navy)">${esc(hF(lon))}</b> · London total ${esc(hF(hVal(LONREG)))}`
+      : `London <b style="color:var(--navy)">${esc(hF(lon))}</b> · UK ${esc(hF(uk))}`;
+
+    // bars
+    // Scale to the bulk of boroughs: a top value more than twice the next (e.g. City of London's pick-ups) is cut with a » marker
+    // instead of squashing every other bar. London leads: the UK only gets a marker inside London's range (it's always in the header).
+    const vals = [...(clean.length ? clean : R).map((d) => d.v), lon].filter((v) => v != null);
+    const desc = vals.filter((v) => v > 0).sort((a, b) => b - a);
+    let nOut = 0; while (nOut < 3 && desc[nOut + 1] > 0 && desc[nOut] > 2 * desc[nOut + 1]) nOut++;
+    const lo = Math.min(0, ...vals), hi = (nOut ? desc[nOut] * 1.08 : Math.max(...vals)) || 1;
+    const X = (v) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100)), z = X(0);
+    let firstClean = 0;
+    $('#hRank').innerHTML = R.map((d, k) => {
+      const isTop = !isFleet(d.p) && (firstClean++ < 3);
+      const x = X(d.v), left = Math.min(z, x), w = Math.max(Math.abs(x - z), 0.4);
+      const refs = `${lon != null ? `<i class="ref" style="left:${X(lon)}%">${k === 0 ? `<span>${esc(ref.short)}</span>` : ''}</i>` : ''}${uk != null && uk >= lo && uk <= hi ? `<i class="ref uk" style="left:${X(uk)}%">${k === 0 ? '<span style="top:-28px">UK</span>' : ''}</i>` : ''}`;
+      return `<li tabindex="0" data-id="${esc(d.p.id)}" class="${isFleet(d.p) ? 'fleet' : ''}" style="--c:${isTop ? COL.pink : d.v < 0 ? COL.deep : '#4a90db'}" aria-label="${d.r}. ${esc(d.p.name)}: ${esc(hF(d.v))}${isFleet(d.p) ? ' (fleet-distorted)' : ''}. Press Enter to explore.">
+        <span class="rn">${d.r}</span><span class="nm" title="${esc(d.p.name)}">${esc(d.p.name)}${isFleet(d.p) ? '<small>Fleet</small>' : ''}</span>
+        <span class="trk"><span class="bar" style="left:${left}%;width:${w}%"></span>${d.v > hi ? '<span class="cut" title="Off the scale">»</span>' : ''}${refs}</span><span class="val">${esc(hF(d.v))}</span></li>`;
+    }).join('');
+    $('#hRank').style.paddingTop = '22px';
+
+    // map
+    const tok = ++hotToken;
+    const fc = await geo();
+    if (tok !== hotToken) return;
+    if (!fc) { $('#hMap').innerHTML = '<p class="maphint">The map could not be loaded. Check your connection and reload; the ranking still works.</p>'; return; }
+    const feats = fc.features.filter((f) => byId.get(f.properties.LAD24CD)?.region === 'London');
+    const el = $('#hMap'), W = Math.max(280, Math.round(el.clientWidth - 36)), H = Math.round(W * 0.78);
+    const proj = d3.geoTransverseMercator().rotate([2, 0]).fitExtent([[6, 6], [W - 6, H - 6]], { type: 'FeatureCollection', features: feats });
+    const path = d3.geoPath(proj);
+    const shown = new Map(R.map((d) => [d.p.id, d]));
+    // Levels: same bands as the Explore map's London view (all 33 boroughs, six equal groups by June 2026 figures,
+    // fixed while you play through the years) so both maps shade a borough the same. Change since 2014 re-cuts on the year shown.
+    const cv = chg ? R.map((d) => d.v)
+      : LON.map((p) => m.get(p, L)).filter((v) => v != null && Number.isFinite(v));
+    const scale = cv.length ? d3.scaleQuantile(cv, SEQ) : () => '#e6e8ec';
+    const th = cv.length ? scale.quantiles() : [];
+    // Map numbers follow the podium: fleet boroughs are not numbered, and are hatched over their colour.
+    const cleanRank = new Map(clean.map((d, k) => [d.p.id, k + 1]));
+    let paths = '', labs = '', hatch = '';
+    for (const f of feats) {
+      const id = f.properties.LAD24CD, d = shown.get(id), cr = cleanRank.get(id);
+      paths += `<path class="lad${hHover === id ? ' on' : ''}" data-id="${id}" d="${path(f)}" fill="${d ? scale(d.v) : '#e6e8ec'}"><title>${esc(byId.get(id)?.name || '')}${d ? `: ${esc(hF(d.v))}${cr ? ` (no. ${cr})` : ' (fleet-distorted, not ranked)'}` : ''}</title></path>`;
+      if (d && isFleet(d.p)) hatch += `<path d="${path(f)}" fill="url(#fleetHatch)" pointer-events="none"/>`;
+      if (cr && cr <= 5) { const [cx, cy] = path.centroid(f); labs += `<text class="rk" x="${cx}" y="${cy + 4}">${cr}</text>`; }
+    }
+    const defs = '<defs><pattern id="fleetHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff" fill-opacity=".35"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="3"/></pattern></defs>';
+    const keys = SEQ.map((c, k) => `<div class="k" style="--c:${c}"><i></i><span>${k === 0 ? `< ${esc(hF(th[0]))}` : k === SEQ.length - 1 ? `${esc(hF(th[k - 1]))}+` : esc(hF(th[k - 1]))}</span></div>`).join('');
+    el.innerHTML = `<div class="mlegend" style="margin-bottom:8px"><span class="t">${esc($('#hTitle').textContent)}</span>${keys}</div>
+      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Map of London boroughs shaded by ${esc(m.long)}; the top five are numbered.">${defs}${paths}${hatch}${labs}</svg>
+      <p class="maphint">Numbers mark the top five.&nbsp;${chg ? 'Shading splits London\'s boroughs into six equal groups for the year shown.' : m.latest ? 'Shading splits London\'s boroughs into six equal groups.' : 'Shading splits London\'s boroughs into six equal groups by their June 2026 figures, and keeps those bands for every year, so earlier years look paler.'}${chg ? '' : esc(narrowNote(cv))}</p>`;
+  }
+  function hHighlight(id) {
+    hHover = id;
+    document.querySelectorAll('#hMap path.lad').forEach((p) => p.classList.toggle('on', p.dataset.id === id));
+    document.querySelectorAll('#hRank li').forEach((li) => li.classList.toggle('on', li.dataset.id === id));
+  }
+  $('#hRank').addEventListener('pointerover', (e) => { const li = e.target.closest('li'); if (li) hHighlight(li.dataset.id); });
+  $('#hRank').addEventListener('pointerleave', () => hHighlight(null));
+  $('#hRank').addEventListener('focusin', (e) => { const li = e.target.closest('li'); if (li) hHighlight(li.dataset.id); });
+  $('#hRank').addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) openBorough(byId.get(li.dataset.id)); });
+  $('#hRank').addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const li = e.target.closest('li'); if (li) openBorough(byId.get(li.dataset.id)); });
+  $('#hPodium').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) openBorough(byId.get(b.dataset.id)); });
+  $('#hMap').addEventListener('pointerover', (e) => { const t = e.target.closest('path.lad'); hHighlight(t ? t.dataset.id : null); });
+  $('#hMap').addEventListener('pointerleave', () => hHighlight(null));
+  $('#hMap').addEventListener('click', (e) => { const t = e.target.closest('path.lad'); if (t && byId.get(t.dataset.id)) openBorough(byId.get(t.dataset.id)); });
+  let hrT; window.addEventListener('resize', () => { if (st.mode !== 'hot') return; clearTimeout(hrT); hrT = setTimeout(renderHot, 150); });
+
+  // ---------- boot ----------
+  $('#method').innerHTML = CC.method(T);
+  readUrl();
+  render();
+  if (st.councils.length) save(true);
+  const onNav = () => { stopPlay(); closeAdd(); readUrl(); render(); };
+  window.addEventListener('popstate', onNav);
+  window.addEventListener('hashchange', onNav);
+  let lastW = 0, rT;
+  new ResizeObserver(() => {
+    const w = $('#chart').clientWidth; if (!w || Math.abs(w - lastW) < 8) return; lastW = w;
+    clearTimeout(rT); rT = setTimeout(() => { if (st.councils.length) { renderStage(); document.documentElement.style.setProperty('--barh', `${$('#bar').offsetHeight}px`); } }, 120);
+  }).observe(document.querySelector('.main'));
+})();
+</script>
+</body>
+</html>

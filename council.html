@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Your council's cars | Clean Cities</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="council.css">
+</head>
+<body class="council-page">
+  <header class="top">
+    <div class="top-row">
+      <a class="brand" href="council.html" aria-label="Clean Cities, your council's cars">
+        <img src="cleancities.svg" alt="Clean Cities" width="131" height="28">
+        <span class="word">Your council's cars</span>
+      </a>
+      <span class="internal">Demo · not for publication</span>
+    </div>
+  </header>
+
+  <section class="band left hero">
+    <div class="col">
+      <p class="kicker">Cars and vans licensed in</p>
+      <div class="pick">
+        <h1 id="placeName">…</h1>
+        <div class="finder" id="finder">
+          <input type="search" id="q" placeholder="Search your council" autocomplete="off" aria-label="Search your council" role="combobox" aria-expanded="false" aria-controls="qList">
+          <ul id="qList" role="listbox" hidden></ul>
+        </div>
+      </div>
+      <p class="sub" id="heroSub"></p>
+      <div class="stats" id="stats"></div>
+      <p class="flagnote" id="flagNote" hidden></p>
+    </div>
+  </section>
+
+  <main>
+    <section class="sec col" id="weight">
+      <h2>Cars are getting heavier</h2>
+      <p class="answer" id="wAns"></p>
+      <div class="pair">
+        <figure><figcaption>Average car weight, kg</figcaption><div id="wChart"></div></figure>
+        <figure><figcaption>Share of cars by weight, 2014 and 2026</figcaption><div id="bChart"></div></figure>
+      </div>
+      <p class="lede" id="bAns"></p>
+    </section>
+
+    <section class="sec col" id="suv">
+      <h2>More of them are SUVs</h2>
+      <p class="answer" id="sAns"></p>
+      <div class="pair">
+        <figure><figcaption>SUVs as a share of all cars, %</figcaption><div id="sChart"></div></figure>
+        <figure><figcaption>Most common cars over 2 tonnes, June 2026</figcaption><div id="heavyList"></div></figure>
+      </div>
+    </section>
+
+    <section class="sec col" id="pickups">
+      <h2>Pick-ups</h2>
+      <p class="answer" id="pAns"></p>
+      <div class="pair">
+        <figure><figcaption>Pick-ups licensed, registered as cars and as vans</figcaption><div id="pChart"></div></figure>
+        <figure><figcaption>By model, end of 2014 and June 2026</figcaption><div id="pTable"></div></figure>
+      </div>
+    </section>
+
+    <section class="sec col" id="size">
+      <h2>How big are the cars?</h2>
+      <p class="answer" id="dAns"></p>
+      <div id="dTable"></div>
+      <p class="lede small" id="dNote"></p>
+    </section>
+
+    <section class="sec col" id="about">
+      <h2>About these figures</h2>
+      <ul class="notes">
+        <li>DfT licensed vehicle stock (vehicles on the road, not new sales) by the council where the keeper is registered, end of 2014 to June 2026. Custom extract for Clean Cities.</li>
+        <li>Weight is DfT's mass in service: the vehicle ready to drive, with a driver.</li>
+        <li>SUVs are classed by hand from model ranges, following industry segments (crossovers count).</li>
+        <li>Pick-ups are 11 named models (Ford Ranger, Toyota Hilux, Mitsubishi L200, Nissan Navara, Isuzu D-Max, VW Amarok, Mercedes X-Class, Fiat Fullback, KGM Musso, Maxus T90 and T60 Max), counted whether they are licensed as cars or as vans. Counts are licensed vehicles in the DfT extract and are not directly comparable with national totals published earlier.</li>
+        <li>Sizes use one fixed length, width and height per model from manufacturer specs, so they show the effect of the change in which models people own. About 70% of cars are matched so far.</li>
+        <li>Cars are counted where the keeper is registered, so a council that hosts a lease or company fleet can show cars that are driven elsewhere. Those councils are marked on this page.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="col">
+      <p><b>Demo for discussion.</b> Clean Cities analysis of DfT data. Check figures with the data team before quoting.</p>
+    </div>
+  </footer>
+
+  <div id="tip" class="tip" hidden></div>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+  <script src="council.js"></script>
+</body>
+</html>

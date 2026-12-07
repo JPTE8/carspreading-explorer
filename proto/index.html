@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Council prototypes | Clean Cities</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy: #071e3d; --pink: #d943c0; --pink-ink: #b8329f; --ink-2: #47566f; --ink-3: #626f87; --rule: #dfe4ee;
+      --grad: linear-gradient(120deg, #1170c8 0%, #0a7a94 100%); --display: "Barlow Condensed", "Arial Narrow", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #FAF9F6; color: var(--navy); font: 400 15px/1.55 Montserrat, system-ui, sans-serif; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--rule); background: #fff; }
+    .tag { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+    .band { background: var(--grad); color: #fff; padding: 44px 24px 40px; }
+    .col { max-width: 960px; margin: 0 auto; }
+    h1 { font: italic 700 clamp(40px, 7vw, 76px)/.95 var(--display); text-transform: uppercase; letter-spacing: -.01em; margin: 0; }
+    .band p { margin: 14px 0 0; max-width: 40em; font-weight: 500; }
+    ol { list-style: none; margin: 0 auto; padding: 0 24px; max-width: 960px; }
+    li { border-bottom: 1px solid var(--rule); }
+    li a { display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 20px; align-items: baseline; padding: 28px 0; text-decoration: none; color: inherit; transition: background-color 150ms, padding 150ms; }
+    li a:hover { background: #fff; padding-left: 12px; }
+    li a:focus-visible { outline: 3px solid #147dd9; outline-offset: 2px; }
+    .n { font: italic 700 44px/1 var(--display); color: var(--pink-ink); }
+    h2 { font: italic 700 32px/1 var(--display); text-transform: uppercase; margin: 0; }
+    .d { grid-column: 2; color: var(--ink-2); max-width: 44em; }
+    .go { grid-row: 1; grid-column: 3; font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+    footer { max-width: 960px; margin: 0 auto; padding: 28px 24px 48px; font-size: 13px; color: var(--ink-3); }
+    @media (max-width: 560px) { li a { grid-template-columns: 44px 1fr; } .go { display: none; } .n { font-size: 34px; } }
+  </style>
+</head>
+<body>
+  <header><img src="../cleancities.svg" alt="Clean Cities" width="131" height="28"><span class="tag">Demo · not for publication</span></header>
+  <section class="band"><div class="col">
+    <h1>Your council's cars: three prototypes</h1>
+    <p>Same data and story in each (Hackney first, any council searchable): heavier cars, more 2-tonne cars, bigger models, pick-ups and the plug-in hybrid boom. Each has a different hands-on extra.</p>
+  </div></section>
+  <ol>
+    <li><a href="a-briefing.html#Hackney"><span class="n">A</span><h2>Briefing</h2><span class="d">An answer-first scroll with a big number and charts for each finding. Extra: a year slider that plays 2014 to 2026 across every chart.</span><span class="go">Open →</span></a></li>
+    <li><a href="b-report-card.html#Hackney"><span class="n">B</span><h2>Report card</h2><span class="d">Five scorecard tiles against the UK average, made for screenshots; press a tile for its charts. Extra: drag a then-and-now divider across the average car.</span><span class="go">Open →</span></a></li>
+    <li><a href="c-street.html#Hackney"><span class="n">C</span><h2>Street</h2><span class="d">Opens with the council's cars as 100 parked cars, then the charts. Extra: tap a car to see what it stands for, and switch the street back to 2014.</span><span class="go">Open →</span></a></li>
+  </ol>
+  <footer>Clean Cities analysis of DfT licensed vehicle data. Demo for discussion; check figures with the data team before quoting.</footer>
+</body>
+</html>

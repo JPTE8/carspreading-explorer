@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Carspreading | Clean Cities</title>
+<meta name="description" content="See how the cars in your area have changed since 2014: weight, size, SUVs and pick-ups, for every UK council.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<script src="common.js"></script>
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+b { font-weight: 700; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+/* ---------- header (same as the explorer) ---------- */
+.cc-top { flex-wrap: wrap; }
+.cc-top .cc-tag { color: var(--pink-ink); }
+.topnav { display: flex; gap: 2px; margin-left: auto; margin-right: 18px; }
+.topnav a { padding: 7px 12px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; transition: color var(--fast), border-color var(--fast); }
+.topnav a:hover { color: var(--navy); }
+.topnav a[aria-current="page"] { color: var(--navy); border-bottom-color: var(--pink); }
+
+/* ---------- hero ---------- */
+.hero { background: var(--grad); color: #fff; padding: clamp(44px, 8vw, 96px) 0 clamp(40px, 6vw, 72px); }
+.hero .in { max-width: 780px; }
+.kick { font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .92; }
+.hero h1 { font-size: clamp(56px, 11vw, 124px); margin: 10px 0 16px; letter-spacing: -.03em; }
+.hero .def { font-size: clamp(17px, 2.1vw, 21px); font-weight: 500; line-height: 1.45; max-width: 34em; }
+.hero .promise { font-size: clamp(17px, 2.1vw, 21px); font-weight: 700; margin: 18px 0 14px; max-width: 34em; }
+.hero .cc-search input { padding: 16px 18px; font-size: 18px; border-color: #fff; }
+.hero .cc-search input:focus { box-shadow: 0 0 0 3px rgba(11,217,217,.8); }
+.try { margin-top: 4px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 0 4px; align-items: center; }
+.try a { color: #fff; font-weight: 600; text-underline-offset: 3px; text-decoration-thickness: 1px; padding: 11px 8px; transition: opacity var(--fast); }
+.try a:first-of-type { padding-left: 4px; }
+.try a:hover { opacity: .8; }
+.hero :focus-visible { outline-color: #fff; }
+
+/* ---------- the answer ---------- */
+.ans { padding: clamp(32px, 5vw, 52px) 0 20px; }
+.ans .lbl { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.ans h2 { font-size: clamp(19px, 2.4vw, 25px); font-weight: 500; line-height: 1.4; letter-spacing: -.01em; margin-top: 6px; max-width: 42em; }
+.ans h2 b { font-variant-numeric: tabular-nums; color: var(--pink-ink); }
+
+/* ---------- tiles: flat colour blocks ---------- */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile { display: flex; flex-direction: column; color: #fff; text-decoration: none; padding: 26px 24px 22px; min-height: 300px; transition: filter var(--fast); }
+.tile:hover { filter: brightness(1.07); }
+.tile:focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+.tile.t1 { background: var(--navy); }
+.tile.t2 { background: var(--grad); }
+.tile.t3 { background: var(--pink-ink); }
+.tile.t4 { background: var(--violet); }
+.tile .q { font: italic 700 26px/1 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
+.tile .v { font: 300 clamp(46px, 5.2vw, 66px)/1 var(--body); letter-spacing: -.04em; margin: 18px 0 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile .v .u { font-size: .5em; font-weight: 500; letter-spacing: 0; margin-left: .18em; }
+.tile .k { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+.tile .ctx { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.4); font-size: 13px; font-weight: 500; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.tile .ctx + .ctx { border-top: 0; padding-top: 0; margin-top: 6px; }
+.tile .go { margin-top: auto; padding-top: 18px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.tile .go span { display: inline-block; transition: transform var(--fast); }
+.tile:hover .go span { transform: translateX(3px); }
+.tnote { font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
+.tile .ctx:empty { display: none; }
+.tile .ctx.vs { font-weight: 600; }
+.ansgo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 18px; }
+.ansgo:empty { display: none; }
+.ansgo .cc-btn { padding: 12px 18px; font-size: 14px; min-height: 44px; }
+.ansgo a.back { font-size: 14px; font-weight: 600; color: var(--navy); text-underline-offset: 3px; }
+.ans:focus { outline: none; }
+.ansnote:empty { display: none; }
+.ansnote { margin-top: 12px; max-width: 52em; }
+
+/* ---------- plug-in hybrids (quieter) ---------- */
+.phev { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px 40px; align-items: center; margin-top: 28px; padding: 22px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-decoration: none; transition: background-color var(--fast); }
+.phev:hover { background: #fff; }
+.phev .lbl { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-ink); }
+.phev p { font-size: 16px; font-weight: 500; line-height: 1.45; margin-top: 4px; }
+.phev p b { font-variant-numeric: tabular-nums; }
+.phev .go { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 170px minmax(0, 1fr) 48px; gap: 10px; align-items: center; font-size: 13px; }
+.bar .nm { color: var(--ink-2); font-weight: 500; }
+.bar .trk { height: 14px; background: var(--wash); }
+.bar .trk i { display: block; height: 100%; background: var(--ink-3); }
+.bar.on .nm { color: var(--navy); font-weight: 700; }
+.bar.on .trk i { background: var(--pink-ink); }
+.bar .x { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bars .cap { font-size: 12px; color: var(--ink-3); }
+
+/* ---------- how it works ---------- */
+.sec { padding: clamp(40px, 6vw, 64px) 0 0; }
+.sec h2 { font: italic 700 clamp(30px, 4vw, 40px)/1 var(--display); text-transform: uppercase; letter-spacing: -.02em; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; border-top: 2px solid var(--navy); }
+.steps li { list-style: none; padding: 18px 24px 4px; border-left: 1px solid var(--rule); }
+.steps li:first-child { border-left: 0; padding-left: 0; }
+.steps .n { font: italic 700 40px/1 var(--display); color: var(--pink-ink); }
+.steps h3 { font-size: 16px; font-weight: 700; margin: 8px 0 4px; }
+.steps p { font-size: 14px; color: var(--ink-2); max-width: 26em; }
+.steps ol, ol.steps { padding: 0; margin-top: 20px; }
+.cta { margin-top: 26px; }
+.goalcard { display: block; margin-top: 28px; padding: 18px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-decoration: none; transition: background-color var(--fast); }
+.goalcard:hover { background: #fff; }
+.goalcard .lbl { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-ink); }
+.goalcard p { font-size: 16px; font-weight: 500; line-height: 1.45; margin-top: 4px; max-width: 46em; }
+.goalcard .go { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
+.cta .cc-btn { padding: 12px 18px; font-size: 14px; min-height: 44px; }
+.cta .cc-btn.primary { background: var(--pink-ink); border-color: var(--pink-ink); }
+.cta .cc-btn.primary:hover { background: var(--navy); border-color: var(--navy); }
+
+/* ---------- about the numbers ---------- */
+.about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 20px; border-top: 2px solid var(--navy); }
+.about div { padding: 16px 0 14px; border-bottom: 1px solid var(--rule); }
+.about h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.about p { font-size: 14px; color: var(--ink-2); max-width: 36em; }
+.about a { font-weight: 600; color: var(--navy); text-underline-offset: 3px; }
+
+.foot { background: var(--navy); color: #c9d3e6; font-size: 12.5px; padding: 26px 0; margin-top: clamp(48px, 7vw, 80px); }
+.foot p + p { margin-top: 6px; }
+.foot b { color: #fff; }
+.nojs { background: #fde8f8; color: var(--navy); padding: 12px 24px; font-weight: 600; font-size: 14px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile { min-height: 270px; }
+}
+@media (max-width: 820px) {
+  .phev { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps li { border-left: 0; padding: 16px 0 12px; border-bottom: 1px solid var(--rule); }
+  .about { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .cc-top { padding: 10px 16px; row-gap: 6px; }
+  .cc-top .brand .word { display: none; }
+  .cc-top .brand img { width: 104px; height: auto; }
+  .topnav { margin-right: 0; }
+  .topnav a { padding: 11px 8px; font-size: 13px; white-space: nowrap; }
+  .cc-top .cc-tag { order: 3; flex: 1 0 100%; font-size: 10.5px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tile { min-height: 0; padding: 22px 18px 18px; }
+  .bar { grid-template-columns: 116px minmax(0, 1fr) 44px; font-size: 12.5px; }
+}
+
+/* ---------- print ---------- */
+@media print {
+  .cc-top { padding: 0 0 8px; border-bottom: 1px solid var(--rule); }
+  .hero { background: none; color: var(--navy); padding: 12px 0 6px; }
+  .hero h1 { font-size: 40pt; margin: 4px 0 6px; }
+  .hero .def, .hero .promise { font-size: 12pt; }
+  .try, .cta, .nojs { display: none !important; }
+  .wrap { max-width: none; padding-left: 0; padding-right: 0; }
+  .ans { padding: 10px 0 8px; }
+  .ans h2 { font-size: 13pt; }
+  .tiles { grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--navy); break-inside: avoid; }
+  .tile { background: none !important; color: var(--navy); min-height: 0; padding: 10px; border-left: 1px solid var(--rule); }
+  .tile:first-child { border-left: 0; }
+  .tile .q { font-size: 15pt; }
+  .tile .v { font-size: 28pt; margin: 8px 0 4px; }
+  .tile .k { font-size: 9pt; }
+  .tile .ctx { font-size: 8.5pt; border-top-color: var(--rule); }
+  .tile .go { display: none; }
+  .phev { break-inside: avoid; padding: 10px 0; margin-top: 12px; }
+  .phev .go { display: none; }
+  .bar.on .trk i, .bar .trk i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .sec { padding-top: 16px; break-inside: avoid; }
+  .sec h2 { font-size: 18pt; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .steps li { padding: 8px 12px 4px; border-left: 1px solid var(--rule); border-bottom: 0; }
+  .steps li:first-child { border-left: 0; padding-left: 0; }
+  .steps .n { font-size: 24pt; }
+  .steps p, .about p { font-size: 9.5pt; }
+  .about { grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .about div { padding-top: 8px; padding-bottom: 6px; }
+  .foot { background: none; color: var(--ink-2); padding: 12px 0 0; margin-top: 12px; border-top: 1px solid var(--rule); }
+  .foot b { color: var(--navy); }
+}
+</style>
+</head>
+<body>
+<header class="cc-top">
+  <a class="brand" href="home.html" aria-label="Carspreading, overview"><img src="../cleancities.svg" width="131" height="28" alt="Clean Cities"><span class="word">Carspreading explorer</span></a>
+  <nav class="topnav cc-noprint" aria-label="Views"><a href="home.html" aria-current="page">Overview</a><a href="d-explorer.html" id="navExplore">Explore a council</a><a href="goal.html" id="navGoal">Set a goal</a></nav>
+  <span class="cc-tag">Data to June 2026</span>
+</header>
+<noscript><p class="nojs">This page reads its figures from the data file, which needs JavaScript. You can still <a href="d-explorer.html">open the explorer</a>.</p></noscript>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap"><div class="in">
+      <p class="kick">Licensed cars in every UK council, <span data-f="from">end of 2014</span> to <span data-f="to">June 2026</span></p>
+      <h1 class="cc-display" id="h1">Carspreading</h1>
+      <p class="def">Carspreading is the shift to bigger, heavier cars, many of them SUVs, that take up more room on our streets.</p>
+      <p class="promise">See how the cars in your area have changed since 2014.</p>
+      <div id="homeSearch"></div>
+      <p class="try">Try <a href="#c=hackney">Hackney</a> <a href="#c=barnet">Barnet</a> <a href="#c=cornwall">Cornwall</a> <a href="#c=uk">the whole UK</a></p>
+    </div></div>
+  </section>
+
+  <section class="ans wrap" aria-labelledby="ansH" id="ans" tabindex="-1">
+    <p class="lbl" id="ansLbl">Across the UK</p>
+    <h2 id="ansH" aria-live="polite"><span id="answer">Loading the UK figures…</span></h2>
+    <div class="ansnote" id="ansNote"></div>
+    <div class="ansgo cc-noprint" id="ansGo"></div>
+  </section>
+
+  <section class="wrap" aria-label="Four headline figures" id="tilesSec">
+    <div class="tiles">
+      <a class="tile t1" href="d-explorer.html#c=uk&m=mass">
+        <span class="q">Car weight</span>
+        <span class="v" data-f="massD">–</span>
+        <span class="k">heavier for the average car: <span data-f="mass0">–</span> to <span data-f="mass1">–</span> kg</span>
+        <span class="ctx">Cars of 2 tonnes or more: <b data-f="heavy0">–</b> to <b data-f="heavy1">–</b> of all cars</span>
+        <span class="ctx vs" data-f="vsMass"></span>
+        <span class="go">See car weight <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="tile t2" href="d-explorer.html#c=uk&m=height">
+        <span class="q">Size</span>
+        <span class="v" data-f="hD">–</span>
+        <span class="k">taller for the average car, from the shift to bigger models: <span data-f="h0">–</span> to <span data-f="h1">–</span> mm</span>
+        <span class="ctx">Model mix: one fixed size per model, so this is the change in which cars people drive. Length has barely changed (<span data-f="lD">–</span>).</span>
+        <span class="ctx vs" data-f="vsH"></span>
+        <span class="go">See dimensions <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="tile t3" href="d-explorer.html#c=uk&m=heavy">
+        <span class="q">SUVs</span>
+        <span class="v" data-f="suv1">–</span>
+        <span class="k">of cars are now SUVs, up from <span data-f="suv0">–</span> at the <span data-f="from">end of 2014</span></span>
+        <span class="ctx vs" data-f="vsSuv"></span>
+        <span class="go">See SUVs and heavy cars <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="tile t4" href="d-explorer.html#c=uk&m=putotal">
+        <span class="q">Pick-ups</span>
+        <span class="v" data-f="puG">–</span>
+        <span class="k" data-f="puK">–</span>
+        <span class="ctx">The <span data-f="puN">11</span> named pick-up models, counted whether licensed as cars or as vans.</span>
+        <span class="ctx vs" data-f="vsPu"></span>
+        <span class="go">See pick-ups <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+    <p class="tnote"><span data-f="where">UK</span> figures, <span data-f="from">end of 2014</span> to <span data-f="to">June 2026</span>. Source: DfT licensed vehicles, custom extract for Clean Cities. Weight is mass in service.</p>
+
+    <a class="phev" href="d-explorer.html#c=uk&m=fuel" id="phevLink">
+      <div>
+        <p class="lbl">Plug-in hybrids</p>
+        <p id="phevTxt">Plug-in hybrids are more likely to be SUVs than petrol, diesel or electric cars: <b data-f="phevSuv">–</b> of them are SUVs.</p>
+        <span class="go">Compare fuel types <span aria-hidden="true">→</span></span>
+      </div>
+      <div class="bars" id="fuelBars" role="img" aria-label="Share of cars that are SUVs by fuel type, UK"></div>
+    </a>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="howH">
+    <h2 id="howH">How it works</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><h3>Search a council</h3><p>Pick any of the <span data-f="nLA">361</span> local authorities. Every chart, table and map updates for that place.</p></li>
+      <li><span class="n">2</span><h3>Compare</h3><p>Add up to two more councils side by side, with the region and the UK shown for reference.</p></li>
+      <li><span class="n">3</span><h3>Take the numbers away</h3><p>Download every figure as a CSV spreadsheet, or print a one-page summary for a meeting.</p></li>
+    </ol>
+    <p class="cta"><a class="cc-btn primary" href="d-explorer.html">Open the explorer</a></p>
+    <a class="goalcard" href="goal.html">
+      <p class="lbl">Set a weight goal</p>
+      <p>Pick a council, type a car weight limit (say 2 tonnes) and a goal (no more than 7% of cars by 2035), and see whether the current trend gets there, and how far off it is.</p>
+      <span class="go">Try it <span aria-hidden="true">→</span></span>
+    </a>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="aboutH">
+    <h2 id="aboutH">About the numbers</h2>
+    <div class="about">
+      <div><h3>Where they come from</h3><p>Department for Transport figures for licensed vehicles: cars and light goods vehicles (vans) on the road, not new sales. They cover every local authority, each year from the end of 2014, plus June 2026.</p></div>
+      <div><h3>How car size is measured</h3><p>Each model is matched to its length, width and height from published specifications, covering about <span data-f="cover">95%</span> of cars. Each model keeps one fixed size, so the change shows the shift to bigger models.</p></div>
+      <div><h3>Fleet and lease cars</h3><p>Cars are counted where their keeper is registered. Big fleet and lease companies can make a few councils look unusual. Those councils are flagged in the explorer, never hidden.</p></div>
+      <div><h3>What counts as a pick-up</h3><p>Eleven named models: <span id="puList">Ford Ranger, Toyota Hilux, Mitsubishi L200 and others</span>. They are counted whether licensed as cars or as vans. <a href="d-explorer.html">Open the explorer</a> for the full method.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Clean Cities analysis of a custom DfT extract of licensed cars and vans, end of 2014 to June 2026. Check figures with the data team before quoting.</p>
+  </div>
+</footer>
+
+<script>
+(async function () {
+  const { fmt, pct, sgn, esc } = CC;
+  const T = await CC.load();
+  const U = T.UK, L = T.L;
+  const set = (k, v) => document.querySelectorAll(`[data-f="${k}"]`).forEach((el) => { el.textContent = v; });
+  const setU = (k, v, u) => document.querySelectorAll(`[data-f="${k}"]`).forEach((el) => { el.innerHTML = `${esc(v)}<span class="u">${esc(u)}</span>`; });
+  const heavy = (P, i) => (P.heavy2t ? P.heavy2t[i] : P.bands[2][i] + P.bands[3][i]);
+  const pu = (P, i) => Object.values(P.pu).reduce((a, [c, v]) => a + c[i] + v[i], 0);
+  const LAs = T.places.filter((p) => p.type === 'la');
+
+  set('from', T.label(0)); set('to', T.label(L));
+  set('nLA', fmt(LAs.length));
+  const models = T.D.pickupModels || Object.keys(U.pu);
+  document.getElementById('puList').textContent = `${models.slice(0, -1).join(', ')} and ${models[models.length - 1]}`;
+  set('puN', String(Object.keys(U.pu).length));
+  const key = (p) => (p === U ? 'uk' : (p.name.includes(',') ? String(p.id) : p.name).toLowerCase());
+
+  // every figure on the page is for one place: the UK by default, or the council in the link (#c=hackney)
+  function render(P) {
+    const isUK = P === U, nm = CC.dname(P), c = encodeURIComponent(key(P)), href = (m) => `d-explorer.html#c=${c}&m=${m}`;
+    const ukVs = (txt) => (isUK ? '' : txt);
+    // (a) weight: mass in service, and 2-tonne+ share
+    const massD = P.mass[L] - P.mass[0];
+    setU('massD', sgn(massD), 'kg'); set('mass0', fmt(P.mass[0])); set('mass1', fmt(P.mass[L]));
+    set('heavy0', pct(heavy(P, 0))); set('heavy1', pct(heavy(P, L)));
+    set('vsMass', ukVs(`UK: ${sgn(U.mass[L] - U.mass[0])} kg, to ${fmt(U.mass[L])} kg; 2 tonnes or more ${pct(heavy(U, L))}`));
+    // (b) size: model-mix height; length only to say it barely moved
+    const hD = P.dim.H[L] - P.dim.H[0], lD = P.dim.L[L] - P.dim.L[0];
+    setU('hD', sgn(hD), 'mm'); set('h0', fmt(P.dim.H[0])); set('h1', fmt(P.dim.H[L])); set('lD', `${sgn(lD)} mm`);
+    set('vsH', ukVs(`UK: ${sgn(U.dim.H[L] - U.dim.H[0])} mm, to ${fmt(U.dim.H[L])} mm`));
+    set('cover', pct(Math.round(U.dim.cover[L]), 0));
+    // (c) SUVs
+    set('suv0', pct(P.suv[0], 0)); set('suv1', pct(P.suv[L], 0));
+    set('vsSuv', ukVs(`UK: ${pct(U.suv[L], 0)}, up from ${pct(U.suv[0], 0)}`));
+    // (d) pick-ups: 11 models, cars + vans. % growth only when the 2014 count is big enough to mean something.
+    const p0 = pu(P, 0), p1 = pu(P, L), u0 = pu(U, 0), u1 = pu(U, L), big = p0 >= 50;
+    set('puG', big ? `${sgn(((p1 - p0) / p0) * 100, 0)}%` : fmt(p1));
+    set('puK', big ? `${fmt(p0)} at the ${T.label(0)} to ${isUK ? 'about ' : ''}${fmt(isUK ? Math.round(p1 / 100) * 100 : p1)} in ${T.label(L)}`
+      : `pick-ups in ${T.label(L)}, from ${fmt(p0)} at the ${T.label(0)}: too few then for a fair % change`);
+    set('vsPu', ukVs(`UK: ${sgn(((u1 - u0) / u0) * 100, 0)}%`));
+    // plug-in hybrids vs other fuels, SUV share (June 2026 only); under 50 plug-in hybrids, show the UK instead
+    const F = P.fuel, few = (F?.PHEV?.n[L] ?? 0) < 50, rows = [['PHEV', 'Plug-in hybrid'], ['BEV', 'Electric'], ['ICE', 'Petrol, diesel and hybrid']];
+    document.getElementById('phevTxt').innerHTML = few
+      ? `${esc(nm)} has fewer than 50 plug-in hybrids, too few to say how many are SUVs. Across the UK, <b>${pct(U.fuel.PHEV.suv, 0)}</b> of them are.`
+      : `Plug-in hybrids${isUK ? '' : ` in ${esc(nm)}`} are ${F.PHEV.suv > Math.max(F.BEV.suv, F.ICE.suv) ? 'more likely to be SUVs than petrol, diesel or electric cars' : 'no more likely to be SUVs than every other fuel type'}: <b>${pct(F.PHEV.suv, 0)}</b> of them are SUVs.`;
+    const FB = few ? U.fuel : F, where = few || isUK ? 'UK' : nm, bars = document.getElementById('fuelBars');
+    bars.setAttribute('aria-label', `Share of cars that are SUVs, ${where}, ${T.label(L)}: ` + rows.map(([k, n]) => `${n} ${pct(FB[k].suv, 0)}`).join(', '));
+    bars.innerHTML = rows.map(([k, n]) => `<div class="bar${k === 'PHEV' ? ' on' : ''}"><span class="nm">${esc(n)}</span><span class="trk"><i style="width:${FB[k].suv}%"></i></span><span class="x">${pct(FB[k].suv, 0)}</span></div>`).join('')
+      + `<p class="cap">Share that are SUVs, ${esc(where)}, ${esc(T.label(L))}</p>`;
+    // links follow the place
+    const tl = { t1: 'mass', t2: 'height', t3: 'heavy', t4: 'putotal' };
+    for (const [k, m] of Object.entries(tl)) document.querySelector(`.tile.${k}`).href = href(m);
+    document.getElementById('phevLink').href = href('fuel');
+    document.querySelectorAll('.cta a, .about a[href^="d-explorer"]').forEach((x) => { x.href = `d-explorer.html#c=${c}`; });
+    document.querySelector('a.goalcard').href = `goal.html#c=${c}&b=2000`;
+    document.getElementById("navExplore").href = `d-explorer.html#c=${c}`; document.getElementById("navGoal").href = `goal.html#c=${c}&b=2000`;
+    set('where', isUK ? 'UK' : nm);
+    // the answer, in one sentence, with the same figures as the tiles
+    document.getElementById('ansLbl').textContent = isUK ? 'Across the UK' : `In ${nm}`;
+    document.getElementById('answer').innerHTML = `Since the ${esc(T.label(0))}, the average car${isUK ? '' : ` in ${esc(nm)}`} has got <b>${fmt(Math.abs(massD))} kg ${massD >= 0 ? 'heavier' : 'lighter'}</b> and, through the switch to bigger models, <b>${fmt(Math.abs(hD))} mm ${hD >= 0 ? 'taller' : 'lower'}</b>, and SUVs have gone from <b>${pct(P.suv[0], 0)}</b> to <b>${pct(P.suv[L], 0)}</b> of all cars.`;
+    document.getElementById('ansNote').innerHTML = isUK ? '' : CC.fleetNote(P);
+    document.getElementById('ansGo').innerHTML = isUK ? '' : `<a class="cc-btn primary" href="d-explorer.html#c=${c}">Explore ${esc(nm)} in detail →</a><a class="back" href="#c=uk">Back to the UK</a>`;
+    document.title = isUK ? 'Carspreading | Clean Cities' : `${nm} | Carspreading | Clean Cities`;
+  }
+
+  // council search: shows that council's figures here; the button under the sentence opens the explorer
+  const fromUrl = () => CC.readState(T).councils[0] || U;
+  function jump() {
+    const a = document.getElementById('ans');
+    a.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    a.focus({ preventScroll: true });
+  }
+  CC.search(document.getElementById('homeSearch'), T, (p) => { history.pushState(null, '', `#c=${encodeURIComponent(key(p))}`); render(p); jump(); },
+    { placeholder: 'Type a council name, e.g. Hackney', label: 'Find your council', includeUK: false, exclude: (p) => p.type !== 'la' });
+  // "Try" links and "Back to the UK" change the hash; scroll only for the Try links (they sit above the figures)
+  document.querySelector('.try').addEventListener('click', (e) => { if (e.target.closest('a[href^="#c="]')) setTimeout(jump, 0); });
+  window.addEventListener('hashchange', () => render(fromUrl()));
+  window.addEventListener('popstate', () => render(fromUrl()));
+  render(fromUrl());
+})();
+</script>
+</body>
+</html>

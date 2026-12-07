@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Set a weight goal | Carspreading | Clean Cities</title>
+<meta name="description" content="Pick a council, set a car weight limit and a goal, and see whether the current trend gets there.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script src="common.js"></script>
+<script src="bands.js"></script>
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+b { font-weight: 700; }
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+/* header (same as the overview and the explorer) */
+.cc-top { flex-wrap: wrap; }
+.cc-top .cc-tag { color: var(--pink-ink); }
+.topnav { display: flex; gap: 2px; margin-left: auto; margin-right: 18px; }
+.topnav a { padding: 7px 12px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; transition: color var(--fast), border-color var(--fast); }
+.topnav a:hover { color: var(--navy); }
+.topnav a[aria-current="page"] { color: var(--navy); border-bottom-color: var(--pink); }
+
+/* intro */
+.intro { padding: 36px 0 20px; }
+.kick { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-ink); }
+.intro h1 { font-size: clamp(40px, 6vw, 64px); margin: 8px 0 10px; letter-spacing: -.03em; }
+.intro p.lede { font-size: 17px; color: var(--ink-2); max-width: 40em; }
+
+/* the three settings */
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 2px; }
+.blk { background: #fff; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.blk .lab { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.blk .lab i { font-style: normal; color: var(--pink-ink); margin-right: 4px; }
+.cur { font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--navy); line-height: 1.2; }
+.cur small { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; }
+.cc-search input { padding: 8px 10px; font-size: 14px; }
+.blk input[type="text"], .blk input[type="number"], .blk select { font: 600 16px var(--body); color: var(--navy); border: 1px solid #b9c3d4; border-radius: 2px; padding: 7px 9px; background: #fff; min-width: 0; font-variant-numeric: tabular-nums; transition: border-color var(--fast); }
+.blk input:focus-visible, .blk select:focus-visible, .blk summary:focus-visible, .presets button:focus-visible { outline: 2px solid var(--pink-ink); outline-offset: 1px; }
+.blk input[aria-invalid="true"] { border-color: var(--pink-ink); }
+.presets { display: flex; flex-wrap: wrap; gap: 4px; }
+.presets button { font: 500 12.5px var(--body); border: 1px solid var(--rule); background: #fff; color: var(--ink-2); border-radius: 2px; padding: 4px 9px; cursor: pointer; transition: background-color var(--fast), border-color var(--fast), color var(--fast); }
+.presets button:hover { border-color: var(--navy); background: var(--wash); color: var(--navy); }
+.presets button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.hint { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.hint.warn { color: var(--pink-ink); font-weight: 600; }
+details.more { border-top: 1px solid var(--rule); padding-top: 7px; }
+details.more summary { font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; list-style: none; }
+details.more summary::before { content: '+ '; color: var(--pink-ink); }
+details.more[open] summary::before { content: '− '; }
+details.more .in { display: flex; flex-direction: column; gap: 7px; padding-top: 8px; }
+details.more label { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips span { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 2px; background: var(--c); color: var(--k); font-variant-numeric: tabular-nums; }
+.goal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.goal input { width: 78px; }
+
+/* the result */
+.out { padding: 28px 0 8px; }
+.answer { font-size: clamp(19px, 2.3vw, 24px); font-weight: 500; line-height: 1.4; letter-spacing: -.01em; max-width: 44em; font-variant-numeric: tabular-nums; }
+.answer b.bad { color: var(--pink-ink); }
+.answer b.ok { color: #0f7f8b; }
+.flagnote:empty { display: none; }
+.flagnote { margin-top: 10px; }
+.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 2px; margin: 20px 0 22px; }
+.num { background: #fff; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; border-top: 3px solid transparent; }
+.num .l { font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.num b { font-size: 24px; line-height: 1.15; letter-spacing: -.02em; color: var(--navy); font-variant-numeric: tabular-nums; }
+.num .s { font-size: 12.5px; color: var(--ink-3); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.num.bad { border-top-color: var(--pink-ink); } .num.bad b { color: var(--pink-ink); }
+.num.ok { border-top-color: #18b8c9; } .num.ok b { color: #0f7f8b; }
+.chart-h { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--c); vertical-align: middle; margin-right: 6px; }
+.legend i.dash { border-top-style: dashed; border-top-width: 2px; }
+.legend i.dot { border-top-style: dotted; border-top-width: 3px; }
+.chart svg { display: block; max-width: 100%; height: auto; }
+.tiers { font-size: 13px; color: var(--ink-2); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.tiers:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 18px; }
+.actions a.go { margin-left: auto; font-weight: 600; font-size: 14px; color: var(--navy); text-underline-offset: 3px; }
+.method { margin: 32px 0 40px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.method h2 { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+.method li { font-size: 13px; color: var(--ink-2); margin: 0 0 6px 18px; line-height: 1.5; }
+.loading { color: var(--ink-3); font-size: 14px; padding: 30px 0; }
+
+@media (max-width: 820px) {
+  .ctl { grid-template-columns: minmax(0, 1fr); }
+  .nums { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .cc-top { padding: 10px 16px; row-gap: 6px; }
+  .cc-top .brand .word { display: none; }
+  .cc-top .brand img { width: 104px; height: auto; }
+  .topnav { margin-right: 0; }
+  .topnav a { padding: 11px 8px; font-size: 13px; white-space: nowrap; }
+  .cc-top .cc-tag { order: 3; flex: 1 0 100%; font-size: 10.5px; }
+  .actions a.go { margin-left: 0; flex: 1 0 100%; }
+}
+@media print {
+  .ctl, .actions, .intro p.lede { display: none !important; }
+  .intro { padding: 6px 0 4px; } .intro h1 { font-size: 28pt; }
+  .prset { display: block !important; font-size: 10pt; color: var(--ink-2); margin-bottom: 6px; }
+  .nums { break-inside: avoid; }
+  .num.bad, .num.ok { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+.prset { display: none; }
+</style>
+</head>
+<body>
+<header class="cc-top">
+  <a class="brand" href="home.html" aria-label="Carspreading, overview"><img src="../cleancities.svg" width="131" height="28" alt="Clean Cities"><span class="word">Carspreading explorer</span></a>
+  <nav class="topnav cc-noprint" aria-label="Views"><a href="home.html">Overview</a><a href="d-explorer.html" id="navExplore">Explore a council</a><a href="goal.html" aria-current="page">Set a goal</a></nav>
+  <span class="cc-tag">Data to June 2026</span>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="kick">Weight goal planner</p>
+    <h1 class="cc-display">Set a weight goal</h1>
+    <p class="lede">Pick a council, set a weight limit and a goal, and see whether the current trend gets there.</p>
+    <p class="prset" id="prset"></p>
+  </section>
+
+  <section class="ctl" aria-label="Your settings">
+    <div class="blk">
+      <span class="lab" id="cLab"><i>1</i>Council</span>
+      <div class="cur" id="cur" aria-labelledby="cLab"></div>
+      <div id="search"></div>
+    </div>
+    <div class="blk">
+      <label class="lab" for="cuts"><i>2</i>Weight limit</label>
+      <input type="text" id="cuts" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="cutHint" placeholder="e.g. 2">
+      <div class="presets" role="group" aria-label="Common limits"><button type="button" data-b="2">2 t</button><button type="button" data-b="1.6">1.6 t</button><button type="button" data-b="1.6" data-ev="400">Paris-style</button></div>
+      <p class="hint" id="cutHint">Cars at or over this weight count. Tonnes or kg.</p>
+      <details class="more" id="more">
+        <summary>More options</summary>
+        <div class="in">
+          <p class="hint">Tiers: type more than one number, e.g. <b>1.6, 2</b>, to split cars into tiers like a permit tariff. The goal then applies to the top tier.</p>
+          <div class="presets" role="group" aria-label="Tier examples"><button type="button" data-b="1.6,2">1.6 and 2 t</button><button type="button" data-b="1.5,2,2.4">1.5 / 2 / 2.4 t</button></div>
+          <label for="ev">Electric cars</label>
+          <select id="ev">
+            <option value="0">Same limit</option>
+            <option value="100">0.1 t more</option>
+            <option value="200">0.2 t more</option>
+            <option value="300">0.3 t more</option>
+            <option value="400">0.4 t more (as in Paris)</option>
+            <option value="500">0.5 t more</option>
+          </select>
+          <p class="hint">Batteries add weight, so some schemes give electric cars a higher limit.</p>
+        </div>
+      </details>
+      <div class="chips" id="chips" aria-live="polite"></div>
+    </div>
+    <div class="blk">
+      <span class="lab" id="gLab"><i>3</i>Goal</span>
+      <div class="goal" role="group" aria-labelledby="gLab">
+        <span>No more than</span>
+        <label class="cc-vh" for="gp">Goal share of cars (%)</label>
+        <input type="number" id="gp" min="0" max="100" step="0.5" placeholder="%">
+        <span>% of cars by</span>
+        <label class="cc-vh" for="gy">Goal year</label>
+        <select id="gy"></select>
+      </div>
+      <p class="hint">Leave blank to see the trend only.</p>
+    </div>
+  </section>
+
+  <section class="out" id="out">
+    <p class="loading">Loading the data…</p>
+  </section>
+
+  <section class="method">
+    <h2>How this works</h2>
+    <ul>
+      <li>Weight is DfT's mass in service (the car ready to drive, with a driver), for licensed cars by the council where the keeper is registered, end of 2014 to June 2026. Real schemes may use another weight, such as the figure on the registration document, so check the definition before quoting a scheme.</li>
+      <li>Shares are of cars with a known weight. Limits are rounded to the nearest 50 kg. A few records give impossible weights (under 600 kg or 4 tonnes and over) and are left out.</li>
+      <li>The trend is a straight line through the last four snapshots (end of 2023 to June 2026), carried to the end of the goal year. It is not a forecast: it ignores new rules, prices and models.</li>
+      <li>"Cars too many" uses today's number of cars, with heavy cars swapped for lighter ones. Removing cars outright would take more.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(async function () {
+  const { COL, fmt, pct, esc } = CC;
+  const gpct = (v) => `${fmt(v, v % 1 ? 1 : 0)}%`; // goals as typed: 7%, 7.5%
+  const B = window.BANDS;
+  const $ = (s) => document.querySelector(s);
+  const T = await CC.load();
+  const UK = T.UK, L = T.L;
+  try { await B.load(); } catch (e) { console.error(e); $('#out').innerHTML = '<p class="loading">The weight data did not load. Reload the page to try again.</p>'; return; }
+
+  // ---------- state, kept in the link: #c=hackney&b=2000&ev=400&g=7-2035 ----------
+  const st = { p: UK, cuts: [2000], ev: 0, goal: null };
+  const cfg = () => ({ cuts: st.cuts, ev: st.ev, goal: st.goal });
+  const nm = (p) => (p.type === 'uk' ? 'the UK' : CC.dname(p));
+  const poss = (p) => (p.type === 'uk' ? "the UK's" : `${CC.dname(p)}'s`);
+  const key = (p) => (p === UK ? 'uk' : (p.name.includes(',') ? p.id : p.name).toLowerCase());
+  function readUrl() {
+    const h = CC.safeHash();
+    const kv = Object.fromEntries(h.split('&').filter(Boolean).map((s) => { const i = s.indexOf('='); return i < 0 ? ['c', s] : [s.slice(0, i), s.slice(i + 1)]; }));
+    st.p = CC.readState(T).councils[0] || UK;
+    const pc = kv.b ? B.parseCuts(decodeURIComponent(kv.b)) : null;
+    st.cuts = pc && pc.cuts.length ? pc.cuts : [2000];
+    st.ev = [100, 200, 300, 400, 500].includes(+kv.ev) ? +kv.ev : 0;
+    const gm = /^(\d+(?:\.\d+)?)-(\d{4})$/.exec(kv.g || '');
+    st.goal = gm && +gm[1] <= 100 && +gm[2] > 2026 && +gm[2] <= 2040 ? { p: +gm[1], y: +gm[2] } : null;
+  }
+  function save(push) {
+    const parts = [`c=${key(st.p)}`, `b=${st.cuts.join(',')}`];
+    if (st.ev) parts.push(`ev=${st.ev}`);
+    if (st.goal) parts.push(`g=${st.goal.p}-${st.goal.y}`);
+    const h = '#' + encodeURIComponent(parts.join('&')).replace(/%3D/g, '=').replace(/%26/g, '&').replace(/%2C/g, ',');
+    if (location.hash === h) return;
+    if (push) history.pushState(null, '', h); else history.replaceState(null, '', h);
+  }
+
+  // ---------- controls ----------
+  const cutsIn = $('#cuts'), hint = $('#cutHint'), HINT = hint.innerHTML, evSel = $('#ev'), gp = $('#gp'), gy = $('#gy');
+  gy.innerHTML = d3.range(2027, 2041).map((y) => `<option value="${y}" ${y === 2030 ? 'selected' : ''}>${y}</option>`).join('');
+  CC.search($('#search'), T, (p) => { st.p = p; save(true); render(); }, { placeholder: 'Change council…', label: 'Change council' });
+  function chips(cuts) {
+    $('#chips').innerHTML = cuts.length < 2 ? '' : B.bands(cuts).map((b) => `<span style="--c:${b.color};--k:${b.ink}">${esc(b.name)}${b.top ? ' · goal tier' : ''}</span>`).join('');
+  }
+  function readCuts(push) {
+    const { cuts, notes } = B.parseCuts(cutsIn.value);
+    const bad = !cuts.length;
+    cutsIn.setAttribute('aria-invalid', String(bad));
+    hint.classList.toggle('warn', bad || notes.length > 0);
+    hint.innerHTML = bad ? `Type a weight between ${B.fmtT(B.MIN)} and ${B.fmtT(B.MAX)}, e.g. 2.` : notes.length ? esc(`Using ${B.cutsTxt(cuts)} t: ${notes.join('; ')}.`) : HINT;
+    chips(bad ? st.cuts : cuts);
+    if (bad || cuts.join() === st.cuts.join()) { if (push && !bad) save(true); return; }
+    st.cuts = cuts; save(push); render();
+  }
+  let tm;
+  cutsIn.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => readCuts(false), 350); });
+  cutsIn.addEventListener('change', () => { clearTimeout(tm); readCuts(true); });
+  cutsIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(tm); readCuts(true); } });
+  document.querySelectorAll('.presets').forEach((g) => g.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-b]'); if (!b) return;
+    st.cuts = B.parseCuts(b.dataset.b).cuts; st.ev = +(b.dataset.ev || 0);
+    sync(true); save(true); render();
+  }));
+  evSel.addEventListener('change', () => { st.ev = +evSel.value; save(true); render(); });
+  function readGoal() {
+    const raw = gp.value.trim(), v = parseFloat(raw);
+    const ok = raw !== '' && Number.isFinite(v) && v >= 0 && v <= 100;
+    gp.setAttribute('aria-invalid', String(raw !== '' && !ok));
+    const goal = ok ? { p: Math.round(v * 10) / 10, y: +gy.value } : null;
+    if (JSON.stringify(goal) === JSON.stringify(st.goal)) return;
+    st.goal = goal; save(true); render();
+  }
+  gp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(readGoal, 350); });
+  gp.addEventListener('change', () => { clearTimeout(tm); readGoal(); });
+  gy.addEventListener('change', readGoal);
+  // put the state into the controls (unless someone is typing in them)
+  function sync(force = false) {
+    if (force || (document.activeElement !== cutsIn && B.parseCuts(cutsIn.value).cuts.join() !== st.cuts.join())) {
+      cutsIn.value = B.cutsTxt(st.cuts).replace(/,/g, ', '); cutsIn.setAttribute('aria-invalid', 'false'); hint.innerHTML = HINT; hint.classList.remove('warn');
+    }
+    chips(st.cuts);
+    evSel.value = String(st.ev);
+    if (st.cuts.length > 1 || st.ev) $('#more').open = true;
+    if (document.activeElement !== gp) gp.value = st.goal ? String(st.goal.p) : '';
+    if (st.goal) gy.value = String(st.goal.y);
+    document.querySelectorAll('.presets [data-b]').forEach((b) => b.setAttribute('aria-pressed', String(B.parseCuts(b.dataset.b).cuts.join() === st.cuts.join() && +(b.dataset.ev || 0) === st.ev)));
+    const p = st.p;
+    $('#cur').innerHTML = `${esc(CC.dname(p))}<small>${p.type === 'uk' ? 'Whole UK. Search below to pick a council.' : p.type === 'region' ? 'Region or nation' : esc(p.region)}</small>`;
+    $('#navExplore').href = `d-explorer.html#c=${encodeURIComponent(key(p))}&m=thresh`;
+  }
+
+  // ---------- the chart: council, region and UK, with a dotted trend to the goal year ----------
+  const PSTYLE = { fontFamily: 'Montserrat, system-ui, sans-serif', fontSize: '12px', color: '#47566f', background: 'transparent', overflow: 'visible' };
+  function series() {
+    const p = st.p, reg = T.regionOf(p);
+    return [
+      { p, name: CC.dname(p), short: p.type === 'uk' ? 'UK' : CC.dname(p), color: COL.series[0], w: 3, main: true },
+      ...(reg ? [{ p: reg, name: `${reg.name} average`, short: reg.name, color: COL.region, w: 1.75 }] : []),
+      ...(p === UK ? [] : [{ p: UK, name: 'UK average', short: 'UK', color: COL.uk, w: 1.75, dash: '5,4' }]),
+    ];
+  }
+  function chart(S, w) {
+    const c = cfg(), g = st.goal, hz = B.horizon(c), wide = w >= 560, h = w < 560 ? 280 : 340;
+    const rows = S.flatMap((s) => T.years.map((date, i) => ({ s, i, date, v: B.top(s.p, i, c) }))).filter((r) => r.v != null);
+    const xEnd = new Date(hz, 11, 31);
+    const proj = S.map((s) => { const pr = B.project(T, s.p, hz, c), v0 = B.top(s.p, L, c); return pr && v0 != null ? { s, pr, v0 } : null; }).filter(Boolean);
+    const top = Math.max(1, d3.max(rows, (r) => r.v) || 0, g ? g.p : 0, ...proj.map((d) => d.pr.v)) * 1.12;
+    const mT = 22, mB = 28, plotH = h - mT - mB;
+    const agg = T.years.map((date, i) => { const rs = rows.filter((r) => r.i === i); return { date, v: d3.max(rs, (r) => r.v), title: `${T.label(i)}\n${rs.map((r) => `${r.s.name}: ${pct(r.v)}`).join('\n')}` }; });
+    const marks = [
+      Plot.rectX([0], { x1: () => T.years[L], x2: () => xEnd, y1: 0, y2: top, fill: COL.wash }),
+      Plot.text([0], { x: () => T.years[L], y: () => top, text: () => `Trend to ${hz}`, textAnchor: 'start', dx: 6, dy: 9, fill: COL.ink3, fontSize: 11, fontWeight: 600 }),
+    ];
+    const mainP = proj.find((d) => d.s.main);
+    if (g) {
+      if (mainP) {
+        // shaded where the council's trend runs over the goal
+        const t0 = +T.years[L], t1 = +mainP.pr.date, n = 24;
+        const pts = d3.range(n + 1).map((k) => ({ date: new Date(t0 + ((t1 - t0) * k) / n), lo: g.p, hi: Math.max(g.p, mainP.v0 + ((mainP.pr.v - mainP.v0) * k) / n) }));
+        marks.push(Plot.areaY(pts, { x: 'date', y1: 'lo', y2: 'hi', fill: COL.pink, fillOpacity: 0.14 }));
+      }
+      marks.push(Plot.ruleY([g.p], { stroke: COL.pinkInk, strokeWidth: 1.5, strokeDasharray: '6,4' }));
+      // the gap at the goal year: a bracket from the goal line to where the council's trend lands
+      if (mainP && Math.abs(mainP.pr.v - g.p) >= 0.05) {
+        const over = mainP.pr.v - g.p, cc = over > 0 ? COL.pinkInk : '#0f7f8b';
+        marks.push(Plot.link([0], { x1: () => xEnd, x2: () => xEnd, y1: () => g.p, y2: () => mainP.pr.v, stroke: cc, strokeWidth: 3, dx: -4 }));
+      }
+    }
+    for (const s of [...S].reverse()) { // main council drawn last, on top
+      marks.push(Plot.line(rows.filter((r) => r.s === s), { x: 'date', y: 'v', stroke: s.color, strokeWidth: s.w, curve: 'monotone-x', ...(s.dash ? { strokeDasharray: s.dash } : {}) }));
+      const pj = proj.find((x) => x.s === s);
+      if (pj) {
+        const pd = [{ date: T.years[L], v: pj.v0 }, { date: pj.pr.date, v: pj.pr.v }];
+        marks.push(Plot.line(pd, { x: 'date', y: 'v', stroke: s.color, strokeWidth: Math.max(1.5, s.w - 0.75), strokeDasharray: '2,4' }));
+        marks.push(Plot.dot([pd[1]], { x: 'date', y: 'v', r: s.main ? 4.5 : 3.5, fill: '#fff', stroke: s.color, strokeWidth: 2, title: () => `${s.name}, end of ${hz} on trend: ${pct(pj.pr.v)} (${B.ptsYr(pj.pr.slope)})` }));
+        marks.push(Plot.dot([pd[0]], { x: 'date', y: 'v', r: 3.5, fill: s.color, stroke: '#fff', strokeWidth: 1.5 }));
+      }
+    }
+    // all text sits in the right margin, clear of the lines: end values, the gap to the goal, and the goal itself
+    if (wide && proj.length) {
+      const LH = 15, ypx = (v) => mT + plotH * (1 - v / top);
+      const lab = proj.map((d) => {
+        const lines = [`${d.s.short} ${pct(d.pr.v)}`];
+        if (d.s.main && g && Math.abs(d.pr.v - g.p) >= 0.05) lines.push(`${fmt(Math.abs(d.pr.v - g.p), 1)} pts ${d.pr.v > g.p ? 'over' : 'under'} goal`);
+        return { text: lines.join('\n'), fill: d.s.color, n: lines.length, c: ypx(d.pr.v) };
+      });
+      if (g) lab.push({ text: `Goal ${gpct(g.p)}`, fill: COL.pinkInk, n: 1, c: ypx(g.p) });
+      lab.forEach((d) => { d.y0 = d.c - LH / 2; }); // the first line is centred on its value
+      lab.sort((a, b) => a.y0 - b.y0);
+      for (let k = 1; k < lab.length; k++) lab[k].y0 = Math.max(lab[k].y0, lab[k - 1].y0 + lab[k - 1].n * LH + 2);
+      const over = lab.at(-1).y0 + lab.at(-1).n * LH - (h - mB);
+      if (over > 0) { lab.at(-1).y0 -= over; for (let k = lab.length - 2; k >= 0; k--) lab[k].y0 = Math.min(lab[k].y0, lab[k + 1].y0 - lab[k].n * LH - 2); }
+      lab.forEach((d) => { d.vy = top * (1 - (d.y0 - mT) / plotH); });
+      marks.push(Plot.text(lab, { x: () => xEnd, y: 'vy', text: 'text', lineAnchor: 'top', lineHeight: LH / 12, textAnchor: 'start', dx: 9, fill: 'fill', fontWeight: 700, fontSize: 12 }));
+    }
+    marks.push(Plot.ruleX(agg, Plot.pointerX({ x: 'date', stroke: COL.ink3, strokeDasharray: '2,3' })));
+    marks.push(Plot.tip(agg, Plot.pointerX({ x: 'date', y: 'v', title: 'title', fontSize: 12 })));
+    return Plot.plot({
+      width: w, height: h, marginLeft: 44, marginRight: wide ? 150 : 14, marginTop: mT, marginBottom: mB, style: PSTYLE,
+      x: { type: 'time', domain: [T.years[0], xEnd], // ticks mark the END of each year, like the data ("end of 2014", "end of 2030"), counted back from the goal year so it is always labelled
+      ticks: d3.range(hz, 2013, w < 520 ? -4 : -2).map((yy) => new Date(yy, 11, 31)), tickFormat: (d) => String(d.getFullYear()), label: null },
+      y: { grid: true, domain: [0, top], label: null, tickFormat: (d) => `${fmt(d)}%` },
+      marks,
+    });
+  }
+
+  // ---------- the answer, three numbers, chart ----------
+  function render() {
+    sync();
+    const c = cfg(), p = st.p, g = st.goal, hz = B.horizon(c);
+    const r = B.gap(T, p, c);
+    document.title = `${CC.dname(p)}: set a weight goal | Carspreading`;
+    if (!r) { $('#out').innerHTML = `<p class="loading">${esc(CC.dname(p))} has no cars with a known weight.</p>`; return; }
+    const pr = r.pr, tn = B.topName(c), tier = st.cuts.length > 1 ? ' (your top tier)' : '';
+    let ans;
+    if (!g) ans = `<b>${pct(r.cur)}</b> of ${poss(p)} cars are ${esc(tn)}${tier} (${fmt(r.n)} cars, June 2026).${pr ? ` On the trend since the end of 2023 (${B.ptsYr(pr.slope)}), that would be <b>${pct(pr.v)} by ${hz}</b>.` : ''} Set a goal to see the gap.`;
+    else if (!r.onTrack) ans = `On the current trend, <b>${pct(pr ? pr.v : r.cur)}</b> of ${poss(p)} cars would be ${esc(tn)}${tier} by the end of ${g.y}: <b class="bad">${fmt(r.overEnd, 1)} points over your ${gpct(g.p)} goal</b>, about ${fmt(r.carsEnd)} cars too many at today's numbers.`;
+    else ans = `On the current trend, <b>${pct(pr ? pr.v : r.cur)}</b> of ${poss(p)} cars would be ${esc(tn)}${tier} by the end of ${g.y}: <b class="ok">within your ${gpct(g.p)} goal</b>, with ${fmt(-r.overEnd, 1)} points to spare.`;
+    const num = (l, big, s, cls = '') => `<div class="num ${cls}"><span class="l">${l}</span><b>${big}</b><span class="s">${s}</span></div>`;
+    const trend = pr ? B.ptsYr(pr.slope) : '–';
+    const nums = !g
+      ? [num('Now', pct(r.cur), `${fmt(r.n)} cars, June 2026`), num('Trend', trend, 'since the end of 2023'), num(`On trend, ${hz}`, pr ? pct(pr.v) : '–', 'if the last few years carry on')]
+      : [
+        num('Now', pct(r.cur), r.overNow <= 0 ? `${fmt(-r.overNow, 1)} pts under the goal today` : `${fmt(r.overNow, 1)} pts over the goal today (about ${fmt(r.carsNow)} cars)`),
+        r.onTrack ? num(`On trend, ${g.y}`, `${fmt(-r.overEnd, 1)} pts under`, `${pr ? pct(pr.v) : pct(r.cur)}, within the ${gpct(g.p)} goal`, 'ok')
+          : num(`On trend, ${g.y}`, `${fmt(r.overEnd, 1)} pts over`, `${pr ? pct(pr.v) : pct(r.cur)} against ${gpct(g.p)}: about ${fmt(r.carsEnd)} cars too many`, 'bad'),
+        r.onTrack ? num('Pace', 'On track', `trend ${trend}`, 'ok')
+          : r.need < 0 ? num('Pace needed', B.ptsYr(r.need), `to reach the goal by ${g.y}; trend now ${trend}`, 'bad')
+            : num('Pace allowed', `at most ${B.ptsYr(r.need)}`, `to stay within the goal to ${g.y}; trend now ${trend}`, 'bad'),
+      ];
+    const S = series();
+    const tiers = st.cuts.length > 1 ? `Today in ${esc(nm(p))}: ${B.bands(st.cuts).map((b) => `${esc(b.name)} ${pct(r.s[b.k])}`).join(' · ')}. The goal uses the top tier.` : '';
+    const leg = S.map((s) => `<span><i class="${s.dash ? 'dash' : ''}" style="--c:${s.color}"></i>${esc(s.name)}</span>`).join('') + `<span><i class="dot" style="--c:${COL.ink3}"></i>Trend to ${hz}</span>`
+      + (g ? `<span><i class="dash" style="--c:${COL.pinkInk}"></i>Your goal, ${gpct(g.p)}</span>` : '');
+    $('#out').innerHTML = `<h2 class="answer" aria-live="polite">${ans}</h2>
+      <div class="flagnote">${CC.fleetNote(p)}</div>
+      <div class="nums">${nums.join('')}</div>
+      <p class="chart-h">Cars ${esc(tn)}${tier}, % of cars: so far and on trend</p>
+      <div class="legend">${leg}</div>
+      <div class="chart" id="chart"></div>
+      <p class="tiers">${tiers}</p>
+      <div class="actions"><button class="cc-btn quiet" id="dl" type="button">Download CSV</button><button class="cc-btn quiet" id="pr" type="button">Print</button><a class="go" href="d-explorer.html#c=${encodeURIComponent(key(p))}&m=thresh">Explore ${esc(nm(p))} in detail →</a></div>`;
+    const el = $('#chart');
+    el.append(chart(S, Math.max(260, el.clientWidth || 700)));
+    $('#dl').addEventListener('click', () => download(S));
+    $('#pr').addEventListener('click', () => window.print());
+    $('#prset').textContent = `${CC.dname(p)} · limit ${tn}${st.cuts.length > 1 ? ` · tiers ${B.cutsTxt(st.cuts)} t` : ''}${g ? ` · goal ${gpct(g.p)} by ${g.y}` : ''} · printed ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${location.href}`;
+  }
+
+  function download(S) {
+    const c = cfg(), g = st.goal, hz = B.horizon(c), bands = B.bands(st.cuts);
+    const head = ['Area', 'Area code', 'Top band', 'Share, end of 2014 (%)', 'Share, June 2026 (%)', 'Cars in top band, June 2026', 'Trend (pts a year, end 2023 to June 2026)', `On trend, end of ${hz} (%)`,
+      ...(g ? [`Goal (%) by ${g.y}`, `Over (+) or under (−) the goal at end of ${g.y} (pts)`, `Cars too many at end of ${g.y} (today's numbers)`] : []),
+      ...(st.cuts.length > 1 ? bands.map((b) => `${b.name}, June 2026 (%)`) : []), 'Note'];
+    const rows = [head];
+    for (const s of S) {
+      const r = B.gap(T, s.p, c); if (!r) continue;
+      const r0 = B.calc(s.p, 0, c), r1 = (v) => (v == null ? '' : Math.round(v * 10) / 10);
+      rows.push([s.name, s.p.type === 'la' ? s.p.id : '', B.topName(c), r1(r0?.s.at(-1)), r1(r.cur), r.n, r.pr ? Math.round(r.pr.slope * 100) / 100 : '', r.pr ? r1(r.pr.v) : '',
+        ...(g ? [g.p, r1(r.overEnd), Math.max(0, r.carsEnd)] : []), ...(st.cuts.length > 1 ? r.s.map(r1) : []), CC.noteText(s.p)]);
+    }
+    CC.download(`carspreading-weight-goal-${CC.slug(CC.dname(st.p))}-${st.cuts.join('-')}${g ? `-goal-${g.p}-${g.y}` : ''}.csv`, rows);
+  }
+
+  readUrl(); save(false); render();
+  window.addEventListener('popstate', () => { readUrl(); render(); });
+  window.addEventListener('hashchange', () => { readUrl(); render(); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+})();
+</script>
+</body>
+</html>

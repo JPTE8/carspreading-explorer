@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Your council's cars | Clean Cities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #147dd9; --cyan: #0bd9d9; --pink: #d943c0; --pink-text: #b8329f; --navy: #071e3d;
+  --deep: #0d4f9c; --teal: #18b8c9; --ink-2: #47566f; --ink-3: #626f87; --rule: #dfe4ee; --wash: #f3f6fb;
+  --paper: #FAF9F6; --band: linear-gradient(120deg, #1170c8 0%, #0a7a94 100%);
+  --b0: #cfe5f8; --b1: #7fb6ea; --t: 180ms;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--navy); font: 400 16px/1.55 Montserrat, system-ui, sans-serif; }
+a { color: var(--deep); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.col { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 600px) { .col { padding: 0 16px; } }
+.num, .tabnum { font-variant-numeric: tabular-nums; }
+.display { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.95; }
+
+/* header */
+.top { border-bottom: 1px solid var(--rule); background: #fff; }
+.top .col { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); font-weight: 600; font-size: 14px; }
+.brand img { display: block; }
+.brand span { border-left: 1px solid var(--rule); padding-left: 12px; }
+.demo { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); border: 1px solid var(--rule); padding: 3px 7px; border-radius: 2px; white-space: nowrap; }
+@media (max-width: 480px) { .brand span { display: none; } }
+
+/* band */
+.band { background: var(--band); color: #fff; padding: 36px 0 30px; }
+.band .kicker { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; }
+.band .row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.band h1 { margin: 0; font-size: clamp(48px, 9vw, 96px); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.band .sub { margin: 14px 0 0; max-width: 62ch; font-size: 15px; }
+.finder { position: relative; width: min(340px, 100%); }
+.finder label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+.finder input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #fff; border-radius: 3px; font: 500 16px Montserrat, sans-serif; color: var(--navy); background: #fff; }
+.finder input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 1px; }
+.finder ul { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 0; list-style: none; background: #fff; border: 1px solid var(--rule); border-radius: 3px; max-height: 320px; overflow: auto; color: var(--navy); }
+.finder li { padding: 8px 12px; cursor: pointer; font-size: 15px; border-bottom: 1px solid var(--wash); }
+.finder li small { display: block; color: var(--ink-3); font-size: 12px; }
+.finder li.on, .finder li:hover { background: var(--wash); }
+.finder li.none { cursor: default; color: var(--ink-3); }
+.quick { margin-top: 8px; font-size: 13px; }
+.quick a { color: #fff; }
+.flag { margin: 18px 0 0; padding: 10px 14px; border: 1px solid rgba(255,255,255,0.7); border-radius: 2px; font-size: 14px; max-width: 70ch; }
+.flag b { display: block; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; }
+
+/* street */
+.street-sec { background: var(--paper); border-bottom: 1px solid var(--rule); padding: 28px 0 32px; }
+.street-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px; margin-bottom: 14px; }
+.street-head h2 { margin: 0; font-size: clamp(26px, 4vw, 36px); }
+.street-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
+.toggle { display: inline-flex; border: 1px solid var(--navy); border-radius: 3px; overflow: hidden; }
+.toggle button { appearance: none; border: 0; background: #fff; color: var(--navy); font: 600 14px Montserrat, sans-serif; padding: 8px 16px; cursor: pointer; transition: background var(--t), color var(--t); font-variant-numeric: tabular-nums; min-height: 40px; }
+.toggle button + button { border-left: 1px solid var(--navy); }
+.toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.toggle button:hover:not([aria-pressed="true"]) { background: var(--wash); }
+.toggle button:active { background: var(--rule); }
+.toggle-wrap { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+
+.street { display: block; }
+.kerb { display: grid; gap: 0 3px; align-items: end; padding: 6px 4px 0; position: relative; }
+.kerb::after { content: ""; grid-column: 1 / -1; height: 14px; margin: 1px -4px 10px; border-top: 2px solid #c9d1df;
+  background: #e8ecf3 linear-gradient(90deg, #fff 0 50%, transparent 50% 100%) 0 6px / 22px 2px repeat-x; }
+.car { appearance: none; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; display: block; width: 100%; border-radius: 2px; transition: background var(--t); }
+.car svg { display: block; width: 100%; height: auto; overflow: visible; }
+.car:hover { background: rgba(20,125,217,0.08); }
+.car[aria-pressed="true"] { background: rgba(20,125,217,0.14); outline: 2px solid var(--blue); outline-offset: 0; }
+.car:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.car .shell, .car .cab path:first-child { stroke: var(--navy); stroke-width: 0.7; transition: fill var(--t); }
+.car .body, .car .cab { transform-box: view-box; transition: transform var(--t); }
+.car .body { transform-origin: 22px 22px; }
+.car .cab { transform-origin: 22px 14.2px; }
+.car.suv .body { transform: scaleY(1.22); }
+.car.suv .cab { transform: translateY(-1.8px) scaleY(1.55); }
+.car .plug { opacity: 0; transition: opacity var(--t); }
+.car.phev .plug { opacity: 1; }
+.car.gone { visibility: hidden; }
+.pickups { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 4px 0 0; }
+.pickups .car { width: 74px; }
+.pickups .lab { font-size: 13px; color: var(--ink-2); max-width: 60ch; }
+.legend-street { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); }
+.legend-street li { display: flex; align-items: center; gap: 6px; }
+.legend-street svg { width: 34px; height: auto; }
+.info { margin: 14px 0 0; min-height: 3.2em; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 2px; background: #fff; font-size: 15px; }
+.info b { color: var(--navy); }
+.fine { font-size: 12.5px; color: var(--ink-3); margin: 10px 0 0; }
+
+/* story */
+main { padding: 8px 0 32px; }
+.sec { padding: 44px 0 12px; border-bottom: 1px solid var(--rule); }
+.sec:last-of-type { border-bottom: 0; }
+.sec .q { display: flex; gap: 14px; align-items: baseline; margin: 0 0 12px; }
+.sec .q span { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 700; font-size: 30px; color: var(--pink-text); font-variant-numeric: tabular-nums; }
+.sec h2 { margin: 0; font-size: clamp(30px, 5vw, 46px); letter-spacing: -0.02em; }
+.answer { font-size: clamp(18px, 2.3vw, 22px); line-height: 1.45; font-weight: 400; margin: 0 0 8px; max-width: 54ch; }
+.answer b { font-weight: 700; }
+.answer .pk { color: var(--pink-text); }
+.note { font-size: 14px; color: var(--ink-2); max-width: 72ch; margin: 6px 0 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; margin-top: 22px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 28px; margin-top: 22px; }
+@media (max-width: 860px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+figcaption small { font-weight: 400; color: var(--ink-3); }
+.chart { min-height: 40px; }
+.chart svg { max-width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; }
+.legend i.sq { width: 11px; height: 11px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--navy) 0 5px, transparent 5px 9px); }
+.legend i.ghost { width: 11px; height: 11px; opacity: 0.45; }
+
+.blist { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.blist li { display: grid; grid-template-columns: minmax(96px, 9.5em) 1fr; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--wash); }
+.blist .nm { overflow-wrap: anywhere; }
+.blist .bars { display: grid; gap: 2px; }
+.blist .br { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.blist .br i { display: block; height: 12px; min-width: 1px; border-radius: 0 1px 1px 0; }
+.blist .br.y0 { color: var(--ink-3); }
+.blist .br.y0 i { height: 7px; }
+.empty { color: var(--ink-3); font-size: 14px; }
+
+.gauge text { font: 500 12px Montserrat, sans-serif; fill: var(--ink-2); }
+.gauge .big { font: 700 13px Montserrat, sans-serif; }
+.sil text { font: 500 12px Montserrat, sans-serif; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.foot { background: var(--wash); border-top: 1px solid var(--rule); padding: 28px 0 40px; font-size: 13.5px; color: var(--ink-2); }
+.foot h2 { font-size: 26px; margin: 0 0 10px; color: var(--navy); }
+.foot ul { padding-left: 18px; margin: 0 0 14px; max-width: 80ch; }
+.foot li { margin-bottom: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="col">
+    <a class="brand" href="#hackney" aria-label="Clean Cities, your council's cars">
+      <img src="../cleancities.svg" alt="Clean Cities" width="131" height="28">
+      <span>Your council's cars</span>
+    </a>
+    <span class="demo">Demo · not for publication</span>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="placeName">
+  <div class="col">
+    <p class="kicker">Cars on the road in</p>
+    <div class="row">
+      <h1 class="display" id="placeName">…</h1>
+      <div class="finder">
+        <label for="q">Find a council</label>
+        <input type="search" id="q" placeholder="Type a council name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList">
+        <ul id="qList" role="listbox" aria-label="Matching councils" hidden></ul>
+        <div class="quick">or see <a href="#uk">the whole UK</a></div>
+      </div>
+    </div>
+    <p class="sub" id="heroSub"></p>
+    <div class="flag" id="flagNote" hidden></div>
+  </div>
+</section>
+
+<section class="street-sec" aria-labelledby="streetTitle">
+  <div class="col">
+    <div class="street-head">
+      <div>
+        <h2 class="display" id="streetTitle">…</h2>
+        <p id="streetSub"></p>
+      </div>
+      <div class="toggle-wrap">
+        <span id="tglLab">Show the street in</span>
+        <div class="toggle" role="group" aria-labelledby="tglLab">
+          <button type="button" data-y="0" aria-pressed="false">2014</button>
+          <button type="button" data-y="1" aria-pressed="true">2026</button>
+        </div>
+      </div>
+    </div>
+    <div class="street" id="street" role="group" aria-label="100 parked cars. Use arrow keys to move between cars and Enter to see what one stands for."></div>
+    <div class="pickups" id="pickups"></div>
+    <ul class="legend-street" id="streetLegend"></ul>
+    <p class="info" id="carInfo" aria-live="polite"></p>
+    <p class="fine" id="streetFine"></p>
+  </div>
+</section>
+
+<main>
+  <section class="sec col" id="s1" aria-labelledby="h1q">
+    <div class="q"><span>1</span><h2 class="display" id="h1q">Are cars here heavier than the UK's?</h2></div>
+    <p class="answer" id="a1"></p>
+    <div class="grid2">
+      <figure><figcaption>Average car weight, kg <small>end of 2014 to June 2026</small></figcaption><div class="chart" id="c1"></div></figure>
+      <figure><figcaption>Average car weight compared with the UK, June 2026</figcaption><div class="chart" id="c1b"></div></figure>
+    </div>
+  </section>
+
+  <section class="sec col" id="s2" aria-labelledby="h2q">
+    <div class="q"><span>2</span><h2 class="display" id="h2q">How many cars weigh 2 tonnes or more?</h2></div>
+    <p class="answer" id="a2"></p>
+    <div class="grid2">
+      <figure><figcaption>Share of cars by weight</figcaption><div class="chart" id="c2"></div></figure>
+      <figure><figcaption>Most common models weighing 2 tonnes or more <small>cars here, June 2026</small></figcaption><div class="chart" id="c2b"></div></figure>
+    </div>
+  </section>
+
+  <section class="sec col" id="s3" aria-labelledby="h3q">
+    <div class="q"><span>3</span><h2 class="display" id="h3q">Are people switching to bigger models?</h2></div>
+    <p class="answer" id="a3"></p>
+    <p class="note" id="n3"></p>
+    <div class="grid3" id="c3"></div>
+    <figure style="margin-top:26px"><figcaption>The average car here, side view to scale <small>2014 outline, 2026 filled</small></figcaption><div class="chart" id="c3b"></div></figure>
+  </section>
+
+  <section class="sec col" id="s4" aria-labelledby="h4q">
+    <div class="q"><span>4</span><h2 class="display" id="h4q">Are pick-ups spreading?</h2></div>
+    <p class="answer" id="a4"></p>
+    <div class="grid2">
+      <figure><figcaption>Pick-ups licensed here, as vans and as cars</figcaption><div class="chart" id="c4"></div></figure>
+      <figure><figcaption>Pick-ups by model <small>end of 2014 and June 2026</small></figcaption><div class="chart" id="c4b"></div></figure>
+    </div>
+  </section>
+
+  <section class="sec col" id="s5" aria-labelledby="h5q">
+    <div class="q"><span>5</span><h2 class="display" id="h5q">Why do plug-in hybrids matter?</h2></div>
+    <p class="answer" id="a5"></p>
+    <p class="note" id="n5"></p>
+    <div class="grid2">
+      <figure><figcaption>Plug-in hybrids and electric cars licensed here</figcaption><div class="chart" id="c5"></div></figure>
+      <figure><figcaption>Share that are SUVs, and average weight <small>June 2026</small></figcaption><div class="chart" id="c5b"></div></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="col">
+    <h2 class="display">About these figures</h2>
+    <ul>
+      <li>DfT licensed vehicle stock: vehicles on the road, not new sales, counted by the council where the keeper is registered. End of 2014 to June 2026, custom extract for Clean Cities.</li>
+      <li>Weight is DfT's mass in service: the car ready to drive, with a driver.</li>
+      <li>SUVs are classed by hand from model ranges.</li>
+      <li>Pick-ups are the 11 models in the January 2026 national analysis, counted whether licensed as cars or as vans.</li>
+      <li>Sizes use one fixed length, width and height per model from manufacturer specs, so they show the switch to bigger models. About 70% of cars are matched to a size.</li>
+      <li>Plug-in hybrid CO2 is the official test figure, which understates real-world emissions.</li>
+      <li>The street of 100 cars rounds each share to whole cars. The counts are real; which car is drawn as an SUV or a plug-in is illustrative.</li>
+    </ul>
+    <p><b>Demo for discussion.</b> Clean Cities analysis of DfT data. Check figures with the data team before quoting.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script>
+(async function () {
+  const D = await (await fetch('../data/council.json')).json();
+  const C = { place: '#d943c0', region: '#18b8c9', uk: '#071e3d', cars: '#0d4f9c', vans: '#d943c0', phev: '#d943c0', ev: '#18b8c9', ice: '#071e3d',
+    bands: ['#cfe5f8', '#7fb6ea', '#d943c0', '#071e3d'] };
+  const BAND_NAMES = ['Under 1.5 t', '1.5 to 2 t', '2 to 2.4 t', '2.4 t and over'];
+  const L = D.snapshots.length - 1;
+  const years = D.snapshots.map((s) => { const [y, q] = s.split(' Q'); return new Date(+y, q === '2' ? 5 : 11, 30); });
+  const short = (s) => (s.endsWith('Q2') ? `June ${s.slice(0, 4)}` : `end of ${s.slice(0, 4)}`);
+  const FIRST = short(D.snapshots[0]), LAST = short(D.snapshots[L]);
+  const byName = new Map(D.places.map((p) => [p.name.toLowerCase(), p]));
+  const UK = D.places.find((p) => p.type === 'uk');
+  const fmt = (n) => (n == null || isNaN(n) ? '–' : Math.round(n).toLocaleString('en-GB'));
+  const pct = (n, d = 1) => (n == null || isNaN(n) ? '–' : `${n.toFixed(d)}%`);
+  const sgn = (n, d = 0) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(d)}`;
+  const oneIn = (share) => (share > 0 ? Math.max(1, Math.round(100 / share)) : null);
+  const $ = (id) => document.getElementById(id);
+  const title = (g) => g.toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase())
+    .replace(/\b(Bmw|Mg|Byd|Kgm|Vw|Ds|Gwm|Xc\d+|Rx|Nx|Gle|Glc|Gls|Eqc|Id\d|Ev\d|X\d|Q\d|Gv\d+)\b/g, (s) => s.toUpperCase());
+  const puAt = (p, i) => Object.values(p.pu).reduce((a, [c, v]) => a + c[i] + v[i], 0);
+  const puVans = (p, i) => Object.values(p.pu).reduce((a, [, v]) => a + v[i], 0);
+  const heavyShare = (p, i) => (p.bands[2][i] || 0) + (p.bands[3][i] || 0);
+  const nameOf = (p) => (p === UK ? 'the UK' : p.name);
+  const poss = (p) => (p === UK ? "the UK's" : /s$/i.test(p.name) ? `${p.name}'` : `${p.name}'s`);
+  const regionOf = (p) => (p.type === 'la' ? byName.get(p.region.toLowerCase()) : null);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const plotStyle = { fontFamily: 'Montserrat, sans-serif', fontSize: '12px', color: '#47566f', overflow: 'visible' };
+  let P = UK, YEAR = 1;
+
+  // ---------- search (combobox) ----------
+  const list = D.places.filter((p) => p.type !== 'uk');
+  const q = $('q'), ul = $('qList');
+  let hits = [], cur = -1;
+  function mark() {
+    [...ul.children].forEach((li, i) => li.classList.toggle('on', i === cur));
+    if (cur >= 0) { q.setAttribute('aria-activedescendant', `opt${cur}`); ul.children[cur]?.scrollIntoView({ block: 'nearest' }); }
+    else q.removeAttribute('aria-activedescendant');
+  }
+  function showList() {
+    const t = q.value.trim().toLowerCase();
+    hits = t ? list.filter((p) => p.name.toLowerCase().includes(t))
+      .sort((a, b) => a.name.toLowerCase().indexOf(t) - b.name.toLowerCase().indexOf(t) || a.name.localeCompare(b.name)).slice(0, 12) : [];
+    cur = hits.length ? 0 : -1;
+    ul.innerHTML = t && !hits.length ? '<li class="none">No council with that name</li>'
+      : hits.map((p, i) => `<li role="option" id="opt${i}" data-i="${i}" aria-selected="${i === cur}">${p.name}<small>${p.type === 'region' ? 'Region or nation' : p.region}</small></li>`).join('');
+    ul.hidden = !t; q.setAttribute('aria-expanded', String(!!t)); mark();
+  }
+  function choose(p) { q.value = ''; ul.hidden = true; q.setAttribute('aria-expanded', 'false'); q.blur(); location.hash = encodeURIComponent(p.name); }
+  q.addEventListener('input', showList);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!hits.length) return;
+      cur = (cur + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; mark();
+    } else if (e.key === 'Enter' && hits[cur]) { e.preventDefault(); choose(hits[cur]); }
+    else if (e.key === 'Escape') { q.value = ''; ul.hidden = true; q.setAttribute('aria-expanded', 'false'); }
+  });
+  ul.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choose(hits[+li.dataset.i]); } });
+  q.addEventListener('blur', () => setTimeout(() => { ul.hidden = true; q.setAttribute('aria-expanded', 'false'); }, 120));
+
+  // ---------- the street: 100 parked cars ----------
+  // Largest-remainder rounding: integer counts summing to total, deterministic (ties go to the earlier item).
+  function lr(shares, total = 100) {
+    const sum = shares.reduce((a, b) => a + (b || 0), 0) || 1;
+    const raw = shares.map((s) => ((s || 0) / sum) * total);
+    const out = raw.map(Math.floor);
+    let left = total - out.reduce((a, b) => a + b, 0);
+    raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+    return out;
+  }
+  // Fixed shuffle so the street looks like a street, and each parking space keeps its place between years.
+  const ORDER = (() => { let s = 20141; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); const a = [...Array(100).keys()];
+    for (let i = 99; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+  function streetMix(p, i) {
+    const [n0, n1, n2, n3] = lr(p.bands.map((b) => b[i]));
+    const heavy = n2 + n3;
+    const nSuv = Math.min(100, Math.round(p.suv[i]));
+    const phevShare = p.cars[i] ? (p.fuel.PHEV.n[i] / p.cars[i]) * 100 : 0;
+    const nPhev = Math.round(phevShare);
+    // heaviest first: 2 t+, then 1.5–2 t, then under 1.5 t
+    const cars = [...Array(heavy).fill(2), ...Array(n1).fill(1), ...Array(n0).fill(0)].map((band) => ({ band, suv: false, phev: false }));
+    cars.slice(0, nSuv).forEach((c) => { c.suv = true; });
+    // plug-in hybrids: their SUV share (latest) among SUVs, the rest among other cars; placed in the 1.5 t+ part of the street
+    const ps = p.fuel.PHEV.suv == null ? 0.5 : p.fuel.PHEV.suv / 100;
+    const onSuv = Math.min(nSuv, Math.round(nPhev * ps)), onOther = nPhev - onSuv;
+    const suvIdx = cars.map((c, k) => (c.suv ? k : -1)).filter((k) => k >= 0);
+    const othIdx = cars.map((c, k) => (!c.suv ? k : -1)).filter((k) => k >= 0);
+    const mid = Math.floor(heavy / 2);
+    suvIdx.filter((k) => k >= mid).concat(suvIdx.filter((k) => k < mid)).slice(0, onSuv).forEach((k) => { cars[k].phev = true; });
+    othIdx.slice(0, onOther).forEach((k) => { cars[k].phev = true; });
+    const pu = puAt(p, i), veh = p.cars[i] + p.lgv[i];
+    const puShare = veh ? (pu / veh) * 100 : 0;
+    return { cars, counts: { b: [n0, n1, heavy], suv: nSuv, phev: nPhev, phevShare }, pu, puShow: pu ? Math.max(1, Math.round(puShare)) : 0, puForced: pu > 0 && Math.round(puShare) < 1,puOneIn: pu ? Math.round(veh / pu) : null };
+  }
+  const BODY_FILL = ['#cfe5f8', '#7fb6ea', '#d943c0'];
+  const carSVG = (fill) => `<svg viewBox="0 0 44 27" aria-hidden="true" focusable="false">
+    <g class="body"><path class="shell" fill="${fill}" d="M3 22V16.6Q3 15 4.6 14.8L12 14H33L39.6 15Q41.6 15.5 41.6 17.6V22Z"/></g>
+    <g class="cab"><path fill="${fill}" d="M11 14.3L15 8.6Q15.6 8 16.6 8H29Q30 8 30.6 8.6L35 14.3Z"/><path fill="#fff" opacity=".72" d="M13.7 13.7L16.5 9.4H22V13.7ZM23.2 9.4H28.8L32.4 13.7H23.2Z"/></g>
+    <circle cx="11.5" cy="22.6" r="3.5" fill="#071e3d"/><circle cx="33" cy="22.6" r="3.5" fill="#071e3d"/>
+    <circle cx="11.5" cy="22.6" r="1.2" fill="#dfe4ee"/><circle cx="33" cy="22.6" r="1.2" fill="#dfe4ee"/>
+    <g class="plug"><circle cx="39.4" cy="8" r="3.9" fill="#0bd9d9" stroke="#071e3d" stroke-width=".6"/><path d="M38.3 5.8V7.2M40.5 5.8V7.2M37.6 7.2H41.2V8Q41.2 9.6 39.4 9.6Q37.6 9.6 37.6 8ZM39.4 9.6V10.8" fill="none" stroke="#071e3d" stroke-width=".75" stroke-linecap="round"/></g>
+  </svg>`;
+  const pickupSVG = () => `<svg viewBox="0 0 60 27" aria-hidden="true" focusable="false">
+    <path fill="#0d4f9c" stroke="#071e3d" stroke-width=".7" d="M2 22V13.6H29.5V22Z"/><path fill="#fff" opacity=".35" d="M3.5 15.2H28V16H3.5Z"/>
+    <path fill="#0d4f9c" stroke="#071e3d" stroke-width=".7" d="M29.5 22V13.8L33 6.8Q33.5 6 34.6 6H44.5Q45.6 6 46.2 6.8L50.6 13.4L56.2 14.4Q58.2 14.9 58.2 17V22Z"/>
+    <path fill="#fff" opacity=".72" d="M32.3 13L35 7.6H39.4V13ZM40.6 7.6H44.6L48.4 13H40.6Z"/>
+    <circle cx="12.5" cy="22.4" r="3.9" fill="#071e3d"/><circle cx="47.5" cy="22.4" r="3.9" fill="#071e3d"/>
+    <circle cx="12.5" cy="22.4" r="1.3" fill="#dfe4ee"/><circle cx="47.5" cy="22.4" r="1.3" fill="#dfe4ee"/></svg>`;
+
+  let MIX = null, SEL = -1, FOCUS = 0, COLS = 0;
+  function buildStreet() {
+    const box = $('street'), w = box.clientWidth || 360;
+    const cols = w >= 760 ? 20 : 10;
+    if (cols === COLS && box.children.length) return;
+    COLS = cols; box.innerHTML = '';
+    for (let r = 0; r < 100 / cols; r++) {
+      const row = document.createElement('div'); row.className = 'kerb'; row.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      for (let c = 0; c < cols; c++) {
+        const k = r * cols + c;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'car'; b.dataset.k = k;
+        b.tabIndex = k === FOCUS ? 0 : -1; b.setAttribute('aria-pressed', String(k === SEL)); b.innerHTML = carSVG(BODY_FILL[0]);
+        row.append(b);
+      }
+      box.append(row);
+    }
+    paintStreet();
+  }
+  const slots = () => [...$('street').querySelectorAll('.car')];
+  function paintStreet() {
+    if (!MIX) return;
+    const m = MIX[YEAR];
+    slots().forEach((el) => {
+      const car = m.cars[ORDER[+el.dataset.k]];
+      if (!car) { el.classList.add('gone'); return; }
+      el.classList.remove('gone');
+      el.querySelectorAll('.shell, .cab path:first-child').forEach((s) => s.setAttribute('fill', BODY_FILL[car.band]));
+      el.classList.toggle('suv', car.suv); el.classList.toggle('phev', car.phev);
+      el.setAttribute('aria-label', describe(car));
+    });
+    const pb = $('pickups');
+    pb.innerHTML = m.puShow ? `${Array.from({ length: m.puShow }, (_, i) => `<button type="button" class="car" data-pu="${i}" aria-label="Pick-up. ${puText(m)}" aria-pressed="${SEL === 'pu'}">${pickupSVG()}</button>`).join('')}
+      <span class="lab">Pick-ups: ${fmt(m.pu)} here${YEAR ? `, ${Math.round((puVans(P, L) / m.pu) * 100)}% licensed as vans` : ''}. ${m.puForced ? `Pick-ups are about 1 in ${fmt(m.puOneIn)} vehicles, shown larger than scale.` : `About 1 in ${fmt(m.puOneIn)} vehicles here is a pick-up, so ${m.puShow} ${m.puShow === 1 ? 'is' : 'are'} parked alongside the 100 cars.`}</span>`
+      : `<span class="lab">No pick-ups from the national list were licensed here ${YEAR ? 'in June 2026' : 'at the end of 2014'}.</span>`;
+    if (SEL !== -1) showInfo(SEL);
+  }
+  function puText(m) {
+    const top = Object.entries(P.pu).map(([n, [c, v]]) => [n, c[YEAR ? L : 0] + v[YEAR ? L : 0]]).sort((a, b) => b[1] - a[1])[0];
+    return `${fmt(m.pu)} pick-ups here ${YEAR ? 'in June 2026' : 'at the end of 2014'}, about 1 in ${fmt(m.puOneIn)} vehicles (cars and vans)${m.puForced ? ', so drawn larger than scale' : ''}. Most common: ${top ? top[0] : '–'}.`;
+  }
+  function describe(car) {
+    const m = MIX[YEAR], n = m.counts.b[car.band];
+    const what = ['weighing under 1.5 tonnes', 'weighing 1.5 to 2 tonnes', 'weighing 2 tonnes or more'][car.band];
+    let s = `1 of ${n} cars here ${what}`;
+    if (car.band === 2 && YEAR === 1 && P.heavy.length) s += `; most common: ${title(P.heavy[0][0])}`;
+    s += '.';
+    if (car.suv) s += ` An SUV, like ${m.counts.suv} in every 100 cars here.`;
+    if (car.phev) s += ` A plug-in hybrid, like ${m.counts.phev} in every 100.`;
+    return s;
+  }
+  function showInfo(k) {
+    const m = MIX[YEAR], when = YEAR ? 'June 2026' : 'end of 2014';
+    if (k === 'pu') { $('carInfo').innerHTML = `<b>Pick-up, ${when}.</b> ${puText(m)}`; return; }
+    const car = m.cars[ORDER[k]]; if (!car) return;
+    $('carInfo').innerHTML = `<b>This car, ${when}:</b> ${describe(car)}`;
+  }
+  function select(k) {
+    SEL = k;
+    slots().forEach((el) => el.setAttribute('aria-pressed', String(+el.dataset.k === k)));
+    $('pickups').querySelectorAll('.car').forEach((el) => el.setAttribute('aria-pressed', String(k === 'pu')));
+    showInfo(k);
+  }
+  $('street').addEventListener('click', (e) => { const b = e.target.closest('.car'); if (b) { FOCUS = +b.dataset.k; slots().forEach((el) => { el.tabIndex = el === b ? 0 : -1; }); select(+b.dataset.k); } });
+  $('pickups').addEventListener('click', (e) => { if (e.target.closest('.car')) select('pu'); });
+  $('street').addEventListener('keydown', (e) => {
+    const map = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLS, ArrowUp: -COLS, Home: -FOCUS, End: 99 - FOCUS };
+    if (!(e.key in map)) return;
+    e.preventDefault();
+    const nk = Math.max(0, Math.min(99, FOCUS + map[e.key])); FOCUS = nk;
+    slots().forEach((el) => { el.tabIndex = +el.dataset.k === nk ? 0 : -1; if (+el.dataset.k === nk) el.focus(); });
+  });
+  document.querySelectorAll('.toggle button').forEach((b) => b.addEventListener('click', () => {
+    YEAR = +b.dataset.y;
+    document.querySelectorAll('.toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    streetText(); paintStreet();
+  }));
+  function streetText() {
+    const m = MIX[YEAR], when = YEAR ? 'June 2026' : 'the end of 2014';
+    $('streetTitle').textContent = `If ${poss(P)} cars were 100 parked cars…`;
+    $('streetSub').textContent = `${when[0].toUpperCase()}${when.slice(1)}: ${m.counts.b[2]} weigh 2 tonnes or more, ${m.counts.suv} are SUVs and ${m.counts.phev || 'none'} ${m.counts.phev === 1 ? 'is a' : 'are'} plug-in hybrid${m.counts.phev === 1 ? '' : 's'}${m.counts.phev === 0 && m.counts.phevShare > 0 ? ' (fewer than 1 in 100)' : ''}.`;
+  }
+  $('streetLegend').innerHTML = [
+    [carSVG(BODY_FILL[0]), 'Under 1.5 tonnes'], [carSVG(BODY_FILL[1]), '1.5 to 2 tonnes'], [carSVG(BODY_FILL[2]), '2 tonnes or more'],
+    [carSVG(BODY_FILL[1]).replace('<svg', '<svg class="lg-suv"'), 'SUV (taller body)'], [carSVG(BODY_FILL[1]).replace('<svg', '<svg class="lg-phev"'), 'Plug-in hybrid'],
+  ].map(([s, t]) => `<li>${s}${t}</li>`).join('');
+  // legend icons reuse the car classes
+  $('streetLegend').querySelectorAll('li').forEach((li, i) => { li.classList.add('car'); li.style.cursor = 'default'; li.style.width = 'auto'; if (i === 3) li.classList.add('suv'); if (i === 4) li.classList.add('phev'); });
+
+  // ---------- chart helpers ----------
+  const wOf = (el) => Math.max(260, el.clientWidth || 320);
+  function legend(items) {
+    const d = document.createElement('div'); d.className = 'legend';
+    d.innerHTML = items.map((s) => `<span><i class="${s.cls || ''}" style="${s.cls === 'dash' ? '' : `background:${s.color}`}"></i>${s.name}</span>`).join('');
+    return d;
+  }
+  function compare(p, key) {
+    const out = [{ name: p === UK ? 'UK' : p.name, v: key(p), color: C.place, main: true }];
+    const reg = regionOf(p);
+    if (reg) out.push({ name: reg.name, v: key(reg), color: C.region });
+    if (p !== UK) out.push({ name: 'UK', v: key(UK), color: C.uk, dash: true });
+    return out;
+  }
+  function lines(el, series, { fmtY = (d) => d.toLocaleString('en-GB'), unit = '', height = 250, zero = false, ticks } = {}) {
+    const rows = series.flatMap((s) => s.v.map((v, i) => ({ who: s.name, date: years[i], v, snap: D.snapshots[i] })).filter((r) => r.v != null));
+    const chart = Plot.plot({
+      width: wOf(el), height, marginLeft: 52, marginRight: 12, marginTop: 14, style: plotStyle,
+      x: { type: 'time', ticks: 5, tickFormat: '%Y', label: null },
+      y: { grid: true, nice: true, zero, label: null, tickFormat: fmtY, ticks: ticks || 5 },
+      marks: [
+        ...series.map((s) => Plot.line(rows.filter((r) => r.who === s.name), { x: 'date', y: 'v', stroke: s.color, strokeWidth: s.main ? 3 : 2, strokeDasharray: s.dash ? '5,4' : null })),
+        Plot.dot(rows.filter((r) => r.who === series[0].name && r.snap === D.snapshots[L]), { x: 'date', y: 'v', fill: series[0].color, r: 4 }),
+        Plot.ruleX(rows, Plot.pointerX({ x: 'date', stroke: '#dfe4ee' })),
+        Plot.tip(rows, Plot.pointerX({ x: 'date', y: 'v', title: (d) => `${d.who}, ${short(d.snap)}\n${fmtY(d.v)}${unit}` })),
+      ],
+    });
+    el.replaceChildren(chart, legend(series.map((s) => ({ ...s, cls: s.dash ? 'dash' : '' }))));
+  }
+
+  // 1. weight vs UK indicator
+  function gauge(el, p) {
+    const W = wOf(el), uk = UK.mass[L];
+    const items = [{ name: p.name, v: ((p.mass[L] - uk) / uk) * 100, color: C.place, main: true }];
+    const reg = regionOf(p); if (reg) items.push({ name: reg.name, v: ((reg.mass[L] - uk) / uk) * 100, color: C.region });
+    const R = Math.max(6, Math.ceil(Math.max(...items.map((d) => Math.abs(d.v))) + 1));
+    const x = (v) => 20 + ((v + R) / (2 * R)) * (W - 40);
+    const h = 150;
+    const svg = `<svg class="gauge" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" role="img" aria-label="${items.map((d) => `${d.name} ${sgn(d.v, 1)}% vs UK average`).join(', ')}">
+      <rect x="${x(-R)}" y="64" width="${x(0) - x(-R)}" height="10" fill="#cfe5f8"/><rect x="${x(0)}" y="64" width="${x(R) - x(0)}" height="10" fill="#f6d9f0"/>
+      <line x1="${x(0)}" x2="${x(0)}" y1="50" y2="88" stroke="#071e3d" stroke-width="2" stroke-dasharray="4,3"/>
+      <text x="${x(0)}" y="104" text-anchor="middle">UK average</text><text x="${x(0)}" y="120" text-anchor="middle" class="tabnum">${fmt(uk)} kg</text>
+      <text x="${x(-R)}" y="104">Lighter</text><text x="${x(R)}" y="104" text-anchor="end">Heavier</text>
+      <text x="${x(-R)}" y="140" class="tabnum">${sgn(-R)}%</text><text x="${x(R)}" y="140" text-anchor="end" class="tabnum">${sgn(R)}%</text>
+      ${items.map((d, i) => { const cx = x(d.v), y = i ? 69 : 69, ly = i ? 46 : 26, anchor = cx < W * 0.25 ? 'start' : cx > W * 0.75 ? 'end' : 'middle';
+        return `<g><title>${d.name}: ${sgn(d.v, 1)}% vs UK average</title><line x1="${cx}" x2="${cx}" y1="${ly + 4}" y2="${y}" stroke="${d.color}" stroke-width="1"/>
+        <circle cx="${cx}" cy="${y}" r="${d.main ? 8 : 6}" fill="${d.color}" stroke="#fff" stroke-width="2"/>
+        <text x="${cx}" y="${ly}" text-anchor="${anchor}" class="${d.main ? 'big' : ''}" fill="${d.main ? '#b8329f' : '#0b7c88'}" style="fill:${d.main ? '#b8329f' : '#0b7c88'}">${d.name} ${sgn(d.v, 1)}%</text></g>`; }).reverse().join('')}
+    </svg>`;
+    el.innerHTML = svg;
+  }
+
+  // 2. bands
+  function bands(el, p) {
+    const who = p === UK ? [UK] : [p, UK];
+    const lab = (w, i) => `${w === UK ? 'UK' : w.name} ${D.snapshots[i].slice(0, 4)}`;
+    const rows = who.flatMap((w) => [0, L].flatMap((i) => w.bands.map((b, k) => ({ row: lab(w, i), band: BAND_NAMES[k], v: b[i] || 0 }))));
+    const W = wOf(el);
+    const chart = Plot.plot({
+      width: W, height: 56 * who.length * 2 + 34, marginLeft: Math.min(150, Math.max(...rows.map((r) => r.row.length)) * 7 + 8), marginRight: 74, style: plotStyle,
+      x: { domain: [0, 100], label: null, tickFormat: (d) => `${d}%`, ticks: 4 },
+      y: { label: null, domain: [...new Set(rows.map((r) => r.row))], padding: 0.3 },
+      color: { domain: BAND_NAMES, range: C.bands },
+      marks: [
+        Plot.barX(rows, Plot.stackX({ x: 'v', y: 'row', fill: 'band', order: BAND_NAMES })),
+        Plot.text(who.flatMap((w) => [0, L].map((i) => ({ row: lab(w, i), v: heavyShare(w, i) }))),
+          { x: 100, y: 'row', text: (d) => `${d.v.toFixed(1)}% 2 t+`, textAnchor: 'start', dx: 6, fill: '#b8329f', fontWeight: 700 }),
+        Plot.tip(rows, Plot.pointer(Plot.stackX({ x: 'v', y: 'row', fill: 'band', order: BAND_NAMES, title: (d) => `${d.row}\n${d.band}: ${d.v.toFixed(1)}% of cars` }))),
+      ],
+    });
+    el.replaceChildren(chart, legend(BAND_NAMES.map((n, i) => ({ name: n, color: C.bands[i], cls: 'sq' }))));
+  }
+  function barList(el, rows, { colors, keys, labels }) {
+    if (!rows.length) { el.innerHTML = '<p class="empty">None recorded here.</p>'; return; }
+    const max = Math.max(1, ...rows.flatMap((r) => keys.map((k) => r[k])));
+    el.innerHTML = `<ul class="blist">${rows.map((r) => `<li title="${r.name}: ${keys.map((k, i) => `${labels[i]} ${fmt(r[k])}`).join(', ')}"><span class="nm">${r.name}</span><span class="bars">
+      ${keys.map((k, i) => `<span class="br ${keys.length > 1 && i === 0 ? 'y0' : ''}"><i style="width:${(r[k] / max) * 78}%;background:${colors[i]}"></i>${labels.length > 1 ? `<span class="sr">${fmt(r[k])}</span>` : fmt(r[k])}</span>`).join('')}
+      </span></li>`).join('')}</ul>`;
+    if (keys.length > 1) el.append(legend(labels.map((n, i) => ({ name: n, color: colors[i], cls: 'sq' }))));
+  }
+
+  // 3. size small multiples + silhouette
+  function sizeCharts(el, p) {
+    el.innerHTML = '';
+    [['Height', 'H'], ['Width', 'W'], ['Length', 'L']].forEach(([lab, k]) => {
+      const f = document.createElement('figure'); f.innerHTML = `<figcaption>${lab}, mm <small>average car</small></figcaption><div class="chart"></div>`;
+      el.append(f);
+      const s = [{ name: p === UK ? 'UK' : p.name, v: p.dim[k], color: C.place, main: true }];
+      if (p !== UK) s.push({ name: 'UK', v: UK.dim[k], color: C.uk, dash: true });
+      lines(f.querySelector('.chart'), s, { unit: ' mm', height: 190, ticks: 4 });
+    });
+  }
+  function silhouette(el, p) {
+    const W = wOf(el), H0 = p.dim.H[0], H1 = p.dim.H[L], L0 = p.dim.L[0], L1 = p.dim.L[L];
+    const zoomW = W >= 640 ? 220 : 0;
+    const avail = W - zoomW - 30;
+    const k = Math.min(avail / (Math.max(L0, L1) * 1.04), 170 / Math.max(H0, H1)); // px per mm, same both axes
+    const ground = 200, x0 = 12;
+    const prof = [[0.0, 0.2], [0.0, 0.48], [0.03, 0.56], [0.2, 0.64], [0.27, 0.66], [0.41, 0.97], [0.46, 1.0], [0.8, 1.0], [0.86, 0.96], [0.97, 0.66], [1.0, 0.6], [1.0, 0.2]];
+    const path = (Lm, Hm) => {
+      const pts = prof.map(([a, b]) => [x0 + a * Lm * k, ground - b * Hm * k]);
+      const wr = 330 * k, w1 = x0 + 0.18 * Lm * k, w2 = x0 + 0.81 * Lm * k, by = ground - 0.2 * Hm * k;
+      return `M${pts.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L')}L${(w2 + wr * 1.1).toFixed(1)} ${by.toFixed(1)}A${(wr * 1.1).toFixed(1)} ${(wr * 1.1).toFixed(1)} 0 0 0 ${(w2 - wr * 1.1).toFixed(1)} ${by.toFixed(1)}L${(w1 + wr * 1.1).toFixed(1)} ${by.toFixed(1)}A${(wr * 1.1).toFixed(1)} ${(wr * 1.1).toFixed(1)} 0 0 0 ${(w1 - wr * 1.1).toFixed(1)} ${by.toFixed(1)}Z`;
+    };
+    const wheels = (Lm) => [0.18, 0.81].map((a) => `<circle cx="${x0 + a * Lm * k}" cy="${ground - 330 * k}" r="${330 * k}" fill="#071e3d"/>`).join('');
+    const roof0 = ground - H0 * k, roof1 = ground - H1 * k, dH = H1 - H0;
+    const Z = 12; // zoom factor
+    const zx = W - zoomW + 10, zc = 110;
+    const zoom = zoomW ? `<g><rect x="${zx}" y="40" width="${zoomW - 22}" height="140" fill="#fff" stroke="#dfe4ee"/>
+      <text x="${zx + 10}" y="58">Roof line, ${Z}× zoom</text>
+      <line x1="${zx + 14}" x2="${zx + zoomW - 36}" y1="${zc + (dH * k * Z) / 2}" y2="${zc + (dH * k * Z) / 2}" stroke="#071e3d" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <line x1="${zx + 14}" x2="${zx + zoomW - 36}" y1="${zc - (dH * k * Z) / 2}" y2="${zc - (dH * k * Z) / 2}" stroke="#d943c0" stroke-width="3"/>
+      <text x="${zx + 14}" y="${zc + (dH * k * Z) / 2 + 16}">${D.snapshots[0].slice(0, 4)}: ${fmt(H0)} mm</text>
+      <text x="${zx + 14}" y="${zc - (dH * k * Z) / 2 - 8}" style="fill:#b8329f;font-weight:700">2026: ${fmt(H1)} mm (${sgn(dH)} mm)</text>
+      <line x1="${x0 + 0.6 * L1 * k}" y1="${roof1}" x2="${zx}" y2="${zc}" stroke="#626f87" stroke-width=".8"/>
+      <circle cx="${x0 + 0.6 * L1 * k}" cy="${(roof0 + roof1) / 2}" r="7" fill="none" stroke="#626f87" stroke-width=".8"/></g>` : '';
+    el.innerHTML = `<svg class="sil" viewBox="0 0 ${W} 236" width="${W}" height="236" role="img" aria-label="Side view to scale: average car ${fmt(L0)} by ${fmt(H0)} mm in 2014 and ${fmt(L1)} by ${fmt(H1)} mm in 2026">
+      <line x1="0" x2="${W - zoomW}" y1="${ground}" y2="${ground}" stroke="#c9d1df" stroke-width="2"/>
+      <path d="${path(L1, H1)}" fill="#d943c0" fill-opacity=".22" stroke="#d943c0" stroke-width="2"><title>2026: ${fmt(L1)} mm long, ${fmt(H1)} mm tall</title></path>
+      ${wheels(L1)}
+      <path d="${path(L0, H0)}" fill="none" stroke="#071e3d" stroke-width="1.3" stroke-dasharray="5,4"><title>2014: ${fmt(L0)} mm long, ${fmt(H0)} mm tall</title></path>
+      <text x="${x0}" y="${ground + 22}">${fmt(L1)} mm long (2014: ${fmt(L0)})</text>
+      ${zoomW ? '' : `<text x="${x0}" y="20" style="fill:#b8329f;font-weight:700">Roof ${sgn(dH)} mm since 2014 (${fmt(H0)} → ${fmt(H1)} mm)</text>`}
+      ${zoom}
+    </svg>`;
+  }
+
+  // 4. pick-ups
+  function pickupBars(el, p) {
+    const rows = D.snapshots.flatMap((s, i) => {
+      const yr = s.endsWith('Q2') ? `${s.slice(2, 4)}*` : s.slice(2, 4);
+      const v = puVans(p, i), t = puAt(p, i);
+      return [{ yr, kind: 'Licensed as vans', n: v, s }, { yr, kind: 'Licensed as cars', n: t - v, s }];
+    });
+    const chart = Plot.plot({
+      width: wOf(el), height: 250, marginLeft: 48, marginTop: 14, style: plotStyle,
+      x: { type: 'band', label: null, padding: 0.18, tickFormat: (d) => `’${d}` },
+      y: { grid: true, label: null, tickFormat: (d) => d.toLocaleString('en-GB'), ticks: 5 },
+      color: { domain: ['Licensed as vans', 'Licensed as cars'], range: [C.vans, C.cars] },
+      marks: [
+        Plot.barY(rows, { x: 'yr', y: 'n', fill: 'kind' }),
+        Plot.tip(rows, Plot.pointerX(Plot.stackY({ x: 'yr', y: 'n', fill: 'kind', title: (d) => `${short(d.s)}\n${d.kind}: ${fmt(d.n)}` }))),
+      ],
+    });
+    el.replaceChildren(chart, legend([{ name: 'Licensed as vans', color: C.vans, cls: 'sq' }, { name: 'Licensed as cars', color: C.cars, cls: 'sq' }, { name: '* June 2026', color: 'transparent', cls: 'sq' }]));
+  }
+
+  // 5. plug-in hybrids
+  function fuelBars(el, p) {
+    const who = p === UK ? [UK] : [p, UK];
+    const F = [['PHEV', 'Plug-in hybrid', C.phev], ['BEV', 'Electric', C.ev], ['ICE', 'Petrol, diesel, hybrid', C.ice]];
+    const rows = ['suv', 'mass'].flatMap((m) => F.flatMap(([k, lab, col]) => who.map((w) => ({ m, fuel: lab, who: w === UK ? 'UK' : w.name, v: w.fuel[k][m], col, uk: w === UK }))))
+      .filter((r) => r.v != null);
+    el.innerHTML = '';
+    [['suv', 'Share that are SUVs', (v) => `${Math.round(v)}%`, [0, 100]], ['mass', 'Average weight', (v) => `${fmt(v)} kg`, [0, 2400]]].forEach(([m, lab, f, dom]) => {
+      const rs = rows.filter((r) => r.m === m).map((r) => ({ ...r, key: `${r.fuel}|${r.who}` }));
+      const d = document.createElement('div'); d.innerHTML = `<div style="font-size:12.5px;font-weight:600;margin:${m === 'mass' ? 14 : 0}px 0 2px">${lab}</div>`;
+      d.append(Plot.plot({
+        width: wOf(el), height: rs.length * 22 + 34, marginLeft: 150, marginRight: 64, marginTop: 4, style: plotStyle,
+        x: { domain: dom, label: null, ticks: 4, tickFormat: m === 'suv' ? (v) => `${v}%` : (v) => v.toLocaleString('en-GB') },
+        y: { domain: rs.map((r) => r.key), label: null, padding: 0.16, tickSize: 0,
+          tickFormat: (k) => { const [fu, w] = k.split('|'); return who.length > 1 && w === 'UK' ? 'UK' : fu; } },
+        marks: [
+          Plot.barX(rs, { x: 'v', y: 'key', fill: 'col', fillOpacity: (r) => (r.uk && who.length > 1 ? 0.42 : 1) }),
+          Plot.text(rs, { x: 'v', y: 'key', text: (r) => f(r.v), textAnchor: 'start', dx: 5, fill: '#071e3d', fontWeight: 600 }),
+          Plot.tip(rs, Plot.pointerY({ x: 'v', y: 'key', title: (r) => `${r.fuel}, ${r.who}\n${lab}: ${f(r.v)}` })),
+        ],
+      }));
+      el.append(d);
+    });
+    el.append(legend([...F.map(([, n, c]) => ({ name: n, color: c, cls: 'sq' })), ...(who.length > 1 ? [{ name: 'Paler bar: UK', color: '#626f87', cls: 'ghost' }] : [])]));
+  }
+
+  // ---------- render ----------
+  function render(p) {
+    P = p; SEL = -1;
+    const isUK = p === UK, nm = nameOf(p), reg = regionOf(p);
+    document.title = `${isUK ? 'UK' : p.name}: your council's cars | Clean Cities`;
+    $('placeName').textContent = isUK ? 'The UK' : p.name;
+    $('heroSub').textContent = `${fmt(p.cars[L])} cars and ${fmt(p.lgv[L])} vans were licensed here in ${LAST}. ` +
+      (isUK ? 'Search for a council to see its figures.' : `Figures are compared with ${reg ? `${reg.name} and ` : ''}the UK.`);
+    $('flagNote').hidden = !p.flag;
+    if (p.flag) $('flagNote').innerHTML = `<b>Check before quoting</b>Cars are counted where the keeper is registered, and in ${p.name} ${p.flag}.`;
+
+    // street
+    MIX = [streetMix(p, 0), streetMix(p, L)];
+    streetText(); paintStreet();
+    $('carInfo').innerHTML = 'Tap a car, or use Tab and the arrow keys then Enter, to see what it stands for. Switch to 2014 to see how the street has changed.';
+    slots().forEach((el) => el.setAttribute('aria-pressed', 'false'));
+    $('streetFine').textContent = 'Each car stands for 1% of cars licensed here, rounded to whole cars. The counts are real; which car is drawn as an SUV or a plug-in is illustrative.';
+
+    // 1 weight
+    const m0 = p.mass[0], m1 = p.mass[L], mUK = UK.mass[L], vs = ((m1 - mUK) / mUK) * 100;
+    const vsWord = Math.abs(vs) < 0.5 ? 'about the same as' : `${Math.abs(vs).toFixed(1)}% ${vs > 0 ? 'heavier' : 'lighter'} than`;
+    $('a1').innerHTML = isUK
+      ? `The average car on UK roads weighs <b>${fmt(m1)} kg</b>, up from ${fmt(m0)} kg at the ${FIRST}.`
+      : `Cars in ${nm} weigh <b>${fmt(m1)} kg</b> on average, <b class="pk">${vsWord}</b> the UK average of ${fmt(mUK)} kg. At the ${FIRST} they weighed ${fmt(m0)} kg.`;
+    lines($('c1'), compare(p, (x) => x.mass), { unit: ' kg' });
+    if (isUK) $('c1b').innerHTML = '<p class="empty">Search for a council to compare it with the UK average.</p>'; else gauge($('c1b'), p);
+
+    // 2 heavy
+    const h0 = heavyShare(p, 0), h1 = heavyShare(p, L), hUK = heavyShare(UK, L);
+    $('a2').innerHTML = `Cars weighing 2 tonnes or more have gone from ${pct(h0)} of cars in ${nm} at the ${FIRST} to <b class="pk">${pct(h1)}</b> in ${LAST}, about 1 in ${oneIn(h1)}` +
+      (isUK ? '.' : ` (UK: ${pct(hUK)}).`) + (p.heavy.length ? ` The most common is the ${title(p.heavy[0][0])}.` : '');
+    bands($('c2'), p);
+    barList($('c2b'), p.heavy.map(([g, n]) => ({ name: title(g), n })), { colors: [C.place], keys: ['n'], labels: ['Cars'] });
+
+    // 3 size
+    const dH = p.dim.H[L] - p.dim.H[0], dW = p.dim.W[L] - p.dim.W[0], dL = p.dim.L[L] - p.dim.L[0];
+    const lenTxt = Math.abs(dL) < 10 ? 'about the same length' : `${Math.abs(dL)} mm ${dL > 0 ? 'longer' : 'shorter'}`;
+    $('a3').innerHTML = `People in ${nm} have switched to bigger models: the average car on the road is now <b class="pk">${Math.abs(dH)} mm ${dH >= 0 ? 'taller' : 'lower'}</b> (${fmt(p.dim.H[0])} → ${fmt(p.dim.H[L])} mm), ${Math.abs(dW)} mm ${dW >= 0 ? 'wider' : 'narrower'} and ${lenTxt} than at the ${FIRST}.`;
+    $('n3').textContent = `These use one fixed size per model, so they show the change in which models people own, not individual models growing. About ${Math.round(p.dim.cover[L])}% of cars here are matched to a size.`;
+    sizeCharts($('c3'), p);
+    silhouette($('c3b'), p);
+
+    // 4 pick-ups
+    const pu0 = puAt(p, 0), pu1 = puAt(p, L), v1 = puVans(p, L);
+    const g = pu0 ? ((pu1 - pu0) / pu0) * 100 : null;
+    $('a4').innerHTML = pu1
+      ? `Pick-ups in ${nm} went from ${fmt(pu0)} to <b class="pk">${fmt(pu1)}</b>${g == null ? '' : ` (${sgn(g)}%)`} since the ${FIRST}. <b>${Math.round((v1 / pu1) * 100)}%</b> are licensed as vans, so they don't show up in car figures.`
+      : `No pick-ups from the national list are licensed in ${nm}.`;
+    pickupBars($('c4'), p);
+    const pm = Object.entries(p.pu).map(([n, [c, v]]) => ({ name: n, a: c[0] + v[0], b: c[L] + v[L] })).filter((r) => r.a || r.b).sort((x, y) => y.b - x.b || y.a - x.a);
+    barList($('c4b'), pm, { colors: ['#7fb6ea', '#0d4f9c'], keys: ['a', 'b'], labels: ['End of 2014', 'June 2026'] });
+
+    // 5 PHEV
+    const F = p.fuel, P0 = F.PHEV.n[0], P1 = F.PHEV.n[L];
+    const r = (v) => (v == null ? '–' : `${Math.round(v)}%`);
+    $('a5').innerHTML = `Plug-in hybrids in ${nm} went from ${fmt(P0)} to <b class="pk">${fmt(P1)}</b>. <b>${r(F.PHEV.suv)}</b> are SUVs, against ${r(F.ICE.suv)} of petrol, diesel and hybrid cars (electric: ${r(F.BEV.suv)}), and they weigh <b>${fmt(F.PHEV.mass)} kg</b> on average against ${fmt(F.ICE.mass)} kg.`;
+    $('n5').innerHTML = F.PHEV.co2 != null && F.ICE.co2 != null
+      ? `Their official CO2 figure is ${fmt(F.PHEV.co2)} g/km against ${fmt(F.ICE.co2)} g/km for petrol, diesel and hybrid cars, so <b>parking permits priced on CO2 treat them as among the cleanest cars</b>, though they are the heaviest and most SUV-heavy group. The official figure understates real-world emissions.`
+      : 'Parking permits priced on CO2 treat plug-in hybrids as among the cleanest cars, though they are among the heaviest and most SUV-heavy.';
+    lines($('c5'), [{ name: 'Plug-in hybrids', v: F.PHEV.n, color: C.phev, main: true }, { name: 'Electric', v: F.BEV.n, color: C.ev }], { unit: ' cars', zero: true });
+    fuelBars($('c5b'), p);
+  }
+
+  function route() {
+    const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    const p = want === 'uk' ? UK : byName.get(want) || byName.get('hackney');
+    YEAR = 1; document.querySelectorAll('.toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.y === '1')));
+    buildStreet(); render(p);
+  }
+  window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+  let rz, lastW = innerWidth;
+  window.addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz); rz = setTimeout(() => { COLS = 0; buildStreet(); render(P); }, 200); });
+  buildStreet();
+  route();
+  window.__street = { lr, streetMix, MIX: () => MIX };
+})();
+</script>
+</body>
+</html>

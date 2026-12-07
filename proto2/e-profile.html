@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Council Car Profile | Clean Cities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script src="common.js"></script>
+<style>
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.top-actions .cc-btn { padding: 7px 11px; font-size: 13px; }
+
+/* ---------- landing ---------- */
+.landing { padding: 72px 0 96px; }
+.landing .kicker { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.landing h1 { font-size: clamp(48px, 9vw, 96px); margin: 10px 0 16px; letter-spacing: -.02em; }
+.landing .lede { max-width: 38em; color: var(--ink-2); font-size: 16px; }
+.landing .big-search { max-width: 620px; margin: 28px 0 14px; }
+.landing .big-search input { padding: 16px 18px; font-size: 18px; border-color: var(--navy); }
+.examples { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-3); }
+.examples a { color: var(--deep); font-weight: 600; text-underline-offset: 3px; }
+.qs { margin-top: 56px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--navy); }
+.qs div { padding: 14px 16px 0 0; }
+.qs div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
+.qs b { display: block; font: italic 700 22px/1 var(--display); text-transform: uppercase; margin-bottom: 6px; }
+.qs span { font-size: 13.5px; color: var(--ink-2); }
+
+/* ---------- profile head ---------- */
+.phead { background: #fff; border-bottom: 1px solid var(--rule); }
+.phead .wrap { padding-top: 18px; padding-bottom: 20px; }
+.crumbs { font-size: 13px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px; }
+.crumbs a { color: var(--deep); font-weight: 500; text-underline-offset: 3px; }
+.crumbs span[aria-current] { color: var(--ink); font-weight: 600; }
+.phead-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 32px; margin-top: 6px; }
+.phead h1 { font-size: clamp(44px, 7vw, 76px); letter-spacing: -.02em; }
+.phead .meta { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+.phead .find { width: min(340px, 100%); }
+.phead .find label.lab { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; }
+.phead .find input { padding: 9px 12px; font-size: 15px; }
+.flags { display: grid; gap: 8px; margin-top: 14px; }
+
+/* compare bar */
+.cmp { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 20px; align-items: start; }
+.cmp .lab { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: 9px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cc-chip.main { font-weight: 700; }
+.cc-chip .sw { font-size: 11px; color: var(--ink-3); font-weight: 500; }
+.addbox { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.addbox .cc-search { width: min(300px, 100%); }
+.addbox .cc-search input { padding: 8px 12px; font-size: 14.5px; }
+.sugg { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 13px; color: var(--ink-3); }
+.sugg button { border: 1px solid var(--rule); background: #fff; padding: 4px 8px; border-radius: 2px; font-size: 13px; font-weight: 500; color: var(--deep); cursor: pointer; transition: border-color var(--fast), background-color var(--fast); }
+.sugg button:hover { border-color: var(--deep); background: var(--wash); }
+.sugg button.more { color: var(--ink-2); border-style: dashed; }
+.full { font-size: 13px; color: var(--ink-3); }
+
+/* ---------- hero: the average car ---------- */
+.hero { padding: 28px 0 8px; }
+.sec-h { display: flex; align-items: baseline; gap: 12px; border-top: 2px solid var(--navy); padding-top: 10px; }
+.sec-h .no { font: italic 700 26px/1 var(--display); color: var(--pink-ink); min-width: 1.1em; }
+.sec-h h2 { font-size: 30px; }
+.dek { color: var(--ink-2); font-size: 14.5px; margin: 6px 0 16px; max-width: 46em; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.hero-grid > figure { background: #fff; padding: 16px 18px 14px; }
+.hero-grid figcaption { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+.fig-t { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.bay-svg, .side-svg { width: 100%; height: auto; display: block; }
+.bay-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 12px; }
+.bay-stats div { border-top: 1px solid var(--rule); padding-top: 6px; }
+.bay-stats b { display: block; font: italic 700 30px/1 var(--display); font-variant-numeric: tabular-nums; }
+.bay-stats span { font-size: 12.5px; color: var(--ink-2); }
+.bay-legend { width: 100%; margin-top: 10px; }
+.bay-legend .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--c); vertical-align: middle; margin-right: 6px; }
+.bay-legend .sw.dash { border-top-style: dashed; }
+.keyrow { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.keyrow i { display: inline-block; width: 16px; height: 10px; vertical-align: -1px; margin-right: 5px; border-radius: 1px; }
+
+/* ---------- sections ---------- */
+.sec { padding: 30px 0 6px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.tile { background: #fff; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile .lab { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.tile .big { font: italic 700 44px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tile .big small { font-size: .5em; margin-left: 3px; }
+.tile .chg { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .vs { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; border-top: 1px solid var(--rule); padding-top: 6px; margin-top: auto; }
+.tile .note { font-size: 12px; color: var(--ink-2); }
+.spark { display: block; width: 100%; max-width: 220px; height: 34px; margin: 2px 0 2px; }
+.spark-x { display: flex; justify-content: space-between; max-width: 220px; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.minibars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 8px; align-items: center; font-size: 12px; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+.minibars i { display: block; height: 9px; border-radius: 1px; }
+.minibars .n { text-align: right; font-weight: 600; }
+.sec-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-top: 10px; }
+.sec-foot .src { font-size: 12px; color: var(--ink-3); max-width: 46em; }
+.explore-btn { gap: 10px; }
+.explore-btn .chev { display: inline-block; transition: transform var(--fast); }
+.explore-btn[aria-expanded="true"] { background: var(--navy); color: #fff; }
+.explore-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+/* compare grid */
+.cgrid { border: 1px solid var(--rule); background: #fff; }
+.cgrid .hrow, .cgrid .mrow { display: grid; grid-template-columns: var(--cols); }
+.cgrid .hrow > div { padding: 8px 10px; font-weight: 700; font-size: 13.5px; color: #fff; background: var(--c); border-left: 1px solid #fff; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.cgrid .hrow > div.uk { background: #fff; color: var(--navy); border-bottom: 3px dashed var(--navy); }
+.cgrid .hrow > div:first-child { border-left: 0; }
+.cgrid .mlab { grid-column: 1 / -1; padding: 8px 10px 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); border-top: 1px solid var(--rule); }
+.cgrid .mlab:first-of-type { border-top: 0; }
+.cgrid .cell { padding: 4px 10px 10px; border-left: 1px solid var(--rule); min-width: 0; }
+.cgrid .cell:first-child { border-left: 0; }
+.cgrid .cell .v { font: italic 700 30px/1.05 var(--display); font-variant-numeric: tabular-nums; }
+.cgrid .cell .v small { font-size: .55em; margin-left: 2px; }
+.cgrid .cell .c { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.35; }
+.cgrid .cell.ukc { background: var(--wash); }
+.cgrid .spark { height: 28px; }
+
+/* explore panel */
+.panel { margin-top: 14px; border: 1px solid var(--rule); background: #fff; padding: 18px 18px 16px; }
+.panel[hidden] { display: none; }
+.ch-grid { display: grid; gap: 22px 24px; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); }
+.ch h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.ch .sub { font-size: 12.5px; color: var(--ink-3); margin-bottom: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 16px; height: 0; border-top: 3px solid var(--c); vertical-align: middle; margin-right: 6px; }
+.legend span.dash::before { border-top-style: dashed; border-top-width: 2px; }
+.legend span.blk::before { height: 10px; width: 12px; border: 0; background: var(--c); }
+.models { list-style: none; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.models li { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.models i { display: block; height: 10px; background: var(--c, var(--pink)); border-radius: 1px; }
+.models b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.num-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.numbers { margin-top: 12px; display: grid; gap: 18px; }
+.numbers[hidden] { display: none; }
+.numbers .cc-tablewrap { max-height: 360px; overflow: auto; border-bottom: 1px solid var(--rule); }
+.numbers .cc-table thead th { position: sticky; top: 0; background: #fff; }
+.tblock .tb-foot { margin-top: 6px; }
+
+.method { padding: 34px 0 48px; }
+.method h2 { font-size: 24px; margin-bottom: 10px; }
+.foot { border-top: 1px solid var(--rule); background: #fff; padding: 16px 0 28px; font-size: 12px; color: var(--ink-3); }
+.print-head, .pkey { display: none; }
+
+@media (max-width: 860px) {
+  .qs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qs div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .ch-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .cc-top { padding: 10px 16px; flex-wrap: wrap; }
+  .cc-top .brand .word { font-size: 17px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tile .big { font-size: 40px; }
+  .cmp { grid-template-columns: minmax(0, 1fr); }
+  .cmp .lab { padding-top: 0; }
+  .qs { grid-template-columns: minmax(0, 1fr); }
+  .qs div, .qs div + div { padding-left: 0; border-left: 0; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+  .cgrid .cell { padding: 4px 6px 8px; }
+  .cgrid .hrow > div { padding: 6px; font-size: 12px; }
+  .cgrid .cell .v { font-size: 22px; }
+  .cgrid .cell .c { font-size: 11px; }
+  .panel { padding: 14px 12px; }
+  .models li { grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) auto; }
+}
+
+/* ---------- print: 2 x A4 ---------- */
+@media print {
+  @page { size: A4; margin: 11mm 12mm; }
+  body { font-size: 8.5pt; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cc-top, .landing, .phead .find, .addbox, .explore-btn, .panel, .num-bar, .foot { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  .print-head { display: flex !important; justify-content: space-between; align-items: center; border-bottom: 2px solid #071e3d; padding-bottom: 4px; margin-bottom: 4px; font-size: 7.5pt; color: #47566f; }
+  .print-head img { height: 16px; width: auto; }
+  .phead { border: 0; }
+  .phead .wrap { padding: 0 0 4px; }
+  .phead h1 { font-size: 30pt; }
+  .phead .meta { margin-top: 2px; font-size: 8pt; }
+  .flags { margin-top: 4px; }
+  .cc-flag { font-size: 7.5pt; padding: 4px 8px; }
+  .cmp { margin-top: 4px; padding-top: 4px; grid-template-columns: auto 1fr; }
+  .cmp .lab { padding-top: 3px; }
+  .cc-chip { padding: 2px 8px; font-size: 8pt; }
+  .hero { padding: 6px 0 0; }
+  .hero .dek, .sec .dek { display: none; }
+  .sec-h { padding-top: 3px; border-top-width: 1.5px; }
+  .sec-h h2 { font-size: 15pt; }
+  .sec-h .no { font-size: 14pt; }
+  .hero-grid { grid-template-columns: 1.15fr 1fr; margin-top: 4px; }
+  .hero-grid > figure { padding: 6px 8px; }
+  .bay-svg { max-height: 40mm; }
+  .side-svg { max-height: 30mm; }
+  .bay-stats { margin-top: 4px; gap: 3px 10px; }
+  .bay-stats b { font-size: 15pt; }
+  .bay-stats span, .hero-grid figcaption, .keyrow { font-size: 7pt; }
+  .fig-t { font-size: 8pt; margin-bottom: 3px; }
+  .sec { padding: 8px 0 0; break-inside: avoid; }
+  .tiles { margin-top: 4px; }
+  .tile { padding: 5px 8px 5px; gap: 1px; }
+  .tile .big { font-size: 22pt; }
+  .tile .lab, .tile .chg { font-size: 7.5pt; }
+  .tile .vs, .tile .note, .minibars { font-size: 7pt; }
+  .spark { height: 20px; max-width: 150px; }
+  .spark-x { max-width: 150px; font-size: 6pt; }
+  .cgrid { margin-top: 4px; }
+  .cgrid .hrow > div { padding: 3px 6px; font-size: 7.5pt; }
+  .cgrid .mlab { padding: 3px 6px 0; font-size: 7pt; }
+  .cgrid .cell { padding: 1px 6px 4px; }
+  .cgrid .cell .v { font-size: 14pt; }
+  .cgrid .cell .c { font-size: 6.5pt; }
+  .cgrid .spark { height: 16px; }
+  .sec-foot { margin-top: 3px; }
+  .sec-foot .src { font-size: 6.5pt; }
+  .pkey { display: block !important; break-inside: avoid; padding-top: 8px; }
+  .pkey .ch-grid { --n: 2 !important; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .pkey .ch h3 { font-size: 9pt; }
+  .pkey .ch .sub, .pkey .legend { font-size: 7pt; }
+  .method { padding: 8px 0 0; break-inside: avoid; }
+  .method h2 { font-size: 13pt; margin-bottom: 4px; }
+  .cc-notes { font-size: 7pt; max-width: none; }
+  .cc-notes li + li { margin-top: 1px; }
+}
+</style>
+</head>
+<body>
+<header class="cc-top cc-noprint">
+  <a class="brand" href="#" id="home"><img src="../cleancities.svg" width="131" height="28" alt="Clean Cities"><span class="word">Carspreading</span></a>
+  <div class="top-actions">
+    <span class="cc-tag">Data to June 2026</span>
+    <button class="cc-btn" id="print" type="button" hidden>Print summary</button>
+    <button class="cc-btn quiet" id="dlall" type="button" hidden>Download all figures (CSV)</button>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="foot cc-noprint"><div class="wrap">Clean Cities · Carspreading council profile · prototype E · Data to June 2026. Data: DfT licensed vehicle stock, custom extract; model sizes from manufacturer specs.</div></footer>
+
+<script>
+(async function () {
+  const T = await CC.load();
+  const { fmt, pct, sgn, esc, COL } = CC;
+  const L = T.L, U = T.UK;
+  const app = document.getElementById('app');
+  let st = CC.readState(T);
+  let showAllSugg = false;
+
+  // ---------------- series helpers ----------------
+  const rng = (f) => Array.from({ length: L + 1 }, (_, i) => f(i));
+  const heavyS = (p) => rng((i) => (p.heavy2t ? p.heavy2t[i] : +((p.bands[2][i] ?? 0) + (p.bands[3][i] ?? 0)).toFixed(1)));
+  const puCars = (p) => rng((i) => Object.values(p.pu).reduce((a, [c]) => a + c[i], 0));
+  const puVans = (p) => rng((i) => Object.values(p.pu).reduce((a, [, v]) => a + v[i], 0));
+  const puTot = (p) => { const c = puCars(p), v = puVans(p); return c.map((x, i) => x + v[i]); };
+  const puVanShare = (p) => { const t = puTot(p), v = puVans(p); return t.map((x, i) => (x ? (v[i] / x) * 100 : null)); };
+  const pu10k = (p) => { const t = puTot(p); return t.map((x, i) => (x / ((p.cars[i] + p.lgv[i]) || 1)) * 10000); };
+  const phevN = (p) => p.fuel?.PHEV?.n || rng(() => 0);
+  const phevShare = (p) => rng((i) => (p.cars[i] ? ((p.fuel?.PHEV?.n[i] ?? 0) / p.cars[i]) * 100 : null));
+  const pctDiff = (a, b) => (b ? ((a - b) / b) * 100 : null);
+  const nameOf = (p) => (p === U ? 'UK' : p.name);
+  const longName = (p) => (p === U ? 'United Kingdom' : p.type === 'region' ? `${p.name} (region)` : p.name);
+  const region = (p) => T.regionOf(p);
+
+  // ---------------- the four sections ----------------
+  // kind: series metric (s) or latest-only fuel metric (fuel)
+  const mmChange = (s) => { const d = s[L] - s[0]; return Math.abs(d) < 10 ? `About the same as 2014 (${sgn(d)} mm)` : `${sgn(d)} mm since 2014`; };
+  const SECTIONS = [
+    { key: 'dim', no: 1, title: 'Dimensions', q: 'Has the switch to bigger models made cars here taller, wider or longer?',
+      metrics: [
+        { key: 'H', label: 'Average height', unit: 'mm', s: (p) => p.dim.H, chg: mmChange, vs: (p) => `UK ${fmt(U.dim.H[L])} mm · ${sgn(p.dim.H[L] - U.dim.H[L])} mm vs UK`, ref: true },
+        { key: 'W', label: 'Average width', unit: 'mm', s: (p) => p.dim.W, chg: mmChange, vs: (p) => `UK ${fmt(U.dim.W[L])} mm · ${sgn(p.dim.W[L] - U.dim.W[L])} mm vs UK`, ref: true },
+        { key: 'L', label: 'Average length', unit: 'mm', s: (p) => p.dim.L, chg: mmChange, vs: (p) => `UK ${fmt(U.dim.L[L])} mm · ${sgn(p.dim.L[L] - U.dim.L[L])} mm vs UK`, ref: true },
+      ],
+      src: (p) => `Model mix only: one fixed size per model, so this shows the switch to bigger models. ${pct(p.dim.cover[L])} of cars in ${esc(nameOf(p))} matched to a model size.` },
+    { key: 'weight', no: 2, title: 'Car weight', q: 'How heavy are cars here, and how many now weigh 2 tonnes or more?',
+      metrics: [
+        { key: 'mass', label: 'Average car weight', unit: 'kg', s: (p) => p.mass, chg: (s) => `${sgn(s[L] - s[0])} kg since 2014`, vs: (p) => `${sgn(pctDiff(p.mass[L], U.mass[L]), 1)}% vs UK (${fmt(U.mass[L])} kg)`, ref: true },
+        { key: 'heavy', label: 'Cars of 2 tonnes or more', unit: '%', d: 1, s: heavyS, chg: (s) => `Up from ${pct(s[0])} at end of 2014`, vs: () => `UK ${pct(heavyS(U)[L])}`, ref: true },
+        { key: 'suv', label: 'SUVs (context)', unit: '%', d: 1, s: (p) => p.suv, chg: (s) => `Up from ${pct(s[0])} at end of 2014`, vs: () => `UK ${pct(U.suv[L])}`, ref: true },
+      ],
+      src: () => 'Weight is DfT mass in service: the car ready to drive, with a driver. SUV share is context only.' },
+    { key: 'pu', no: 3, title: 'Pick-ups', q: 'How many pick-ups are here, and are they licensed as cars or as vans?',
+      metrics: [
+        { key: 'pu', label: 'Pick-ups (cars and vans)', unit: '', s: puTot,
+          chg: (s) => (s[0] ? `${sgn(pctDiff(s[L], s[0]), 0)}% since 2014 (${fmt(s[0])} then)` : 'None at end of 2014'),
+          vs: () => { const s = puTot(U); return `UK ${sgn(pctDiff(s[L], s[0]), 0)}% since 2014`; } },
+        { key: 'puv', label: 'Licensed as vans', unit: '%', d: 0, s: puVanShare,
+          chg: (s, p) => `${fmt(puVans(p)[L])} as vans, ${fmt(puCars(p)[L])} as cars`, vs: () => `UK ${pct(puVanShare(U)[L], 0)} as vans`, ref: true },
+        { key: 'pu10k', label: 'Per 10,000 cars and vans', unit: '', d: 1, s: pu10k, chg: (s) => `${fmt(s[0], 1)} at end of 2014`, vs: () => `UK ${fmt(pu10k(U)[L], 1)}`, ref: true },
+      ],
+      src: () => "The 11 named pick-up models, licensed as cars or as vans (DfT extract, licensed vehicles; not directly comparable with earlier national totals)." },
+    { key: 'phev', no: 4, title: 'Plug-in hybrids', q: 'How fast are plug-in hybrids growing, and how do they compare with electric and petrol or diesel cars?',
+      metrics: [
+        { key: 'phev', label: 'Plug-in hybrid cars', unit: '', s: phevN,
+          chg: (s) => `Up from ${fmt(s[0])} at end of 2014`, vs: (p) => `${pct(phevShare(p)[L])} of cars · UK ${pct(phevShare(U)[L])}` },
+        { key: 'fmass', label: 'Average weight by fuel', fuel: 'mass', unit: 'kg', note: (p) => p.fuel?.ICE?.mass ? `${sgn(pctDiff(p.fuel.PHEV.mass, p.fuel.ICE.mass), 0)}% heavier than petrol, diesel and hybrid` : '', vs: () => `UK plug-in hybrids ${fmt(U.fuel.PHEV.mass)} kg` },
+        { key: 'fsuv', label: 'SUV share by fuel', fuel: 'suv', unit: '%', note: (p) => (p.fuel?.ICE ? `${pct(p.fuel.ICE.suv)} of petrol, diesel and hybrid cars are SUVs` : ''), vs: () => `UK plug-in hybrids ${pct(U.fuel.PHEV.suv)} SUVs` },
+      ],
+      src: () => 'Fuel-type weight, height and SUV share are for June 2026.' },
+  ];
+
+  // ---------------- small graphics ----------------
+  function spark(s, color, ref) {
+    const W = 220, H = 34, pad = 3;
+    const vals = s.concat(ref || []).filter((v) => v != null);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    const x = (i) => pad + (i / L) * (W - pad * 2), y = (v) => H - pad - ((v - lo) / (hi - lo)) * (H - pad * 2);
+    const path = (a) => a.map((v, i) => (v == null ? '' : `${i && a[i - 1] != null ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`)).join('');
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      ${ref ? `<path d="${path(ref)}" fill="none" stroke="${COL.uk}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".55" vector-effect="non-scaling-stroke"/>` : ''}
+      <path d="${path(s)}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <circle cx="${x(L)}" cy="${y(s[L])}" r="2.6" fill="${color}"/></svg>`;
+  }
+  function minibars(p, metric) {
+    const f = p.fuel || {};
+    const rows = ['PHEV', 'BEV', 'ICE'].map((k) => ({ k, v: f[k]?.[metric] }));
+    const max = Math.max(...rows.map((r) => r.v || 0)) || 1;
+    const lab = { PHEV: 'Plug-in', BEV: 'Electric', ICE: 'Petrol/diesel' };
+    return `<div class="minibars" role="img" aria-label="${rows.map((r) => `${CC.FUEL_NAMES[r.k]} ${fmt(r.v)}`).join(', ')}">${rows.map((r) =>
+      `<span>${lab[r.k]}</span><i style="width:${((r.v || 0) / max) * 100}%;background:${COL.fuel[r.k]}"></i><span class="n">${metric === 'suv' ? pct(r.v) : fmt(r.v)}</span>`).join('')}</div>`;
+  }
+  const valStr = (m, v) => (m.unit === '%' ? `${fmt(v, m.d ?? 1)}<small>%</small>` : `${fmt(v, m.d ?? 0)}${m.unit ? `<small>${m.unit}</small>` : ''}`);
+  const sparkAxis = `<div class="spark-x" aria-hidden="true"><span>2014</span><span>June 2026</span></div>`;
+
+  // ---------------- landing ----------------
+  function landing() {
+    document.title = 'Council Car Profile | Clean Cities';
+    document.getElementById('print').hidden = true; document.getElementById('dlall').hidden = true;
+    app.innerHTML = `<section class="landing"><div class="wrap">
+      <p class="kicker">Carspreading · council profiles · end of 2014 to June 2026</p>
+      <h1 class="cc-display">Find your council</h1>
+      <p class="lede">See how the cars licensed in your area have changed: their size, their weight, pick-ups and plug-in hybrids. Compare with up to two other councils and the UK, then print a two-page summary.</p>
+      <div class="big-search" id="bigsearch"></div>
+      <p class="examples">Try <a href="#hackney">Hackney</a> <a href="#leeds">Leeds</a> <a href="#cornwall">Cornwall</a> <a href="#uk">the whole UK</a></p>
+      <div class="qs">${SECTIONS.map((s) => `<div><b>${s.no}. ${s.title}</b><span>${esc(s.q)}</span></div>`).join('')}</div>
+    </div></section>`;
+    const s = CC.search(document.getElementById('bigsearch'), T, (p) => go([p]), { placeholder: 'Council name, for example Hackney', label: 'Find your council' });
+    s.focus();
+  }
+
+  function go(councils, replace = false) {
+    st.councils = councils;
+    CC.writeState(st, T, replace);
+    render();
+  }
+
+  // ---------------- profile ----------------
+  function render() {
+    if (!st.councils.length) return landing();
+    const sel = st.councils, main = sel[0];
+    const reg = region(main);
+    const isCmp = sel.length > 1;
+    const openSet = new Set((st.m || '').split(',').filter(Boolean));
+    document.title = `${nameOf(main)} | Council Car Profile | Clean Cities`;
+    document.getElementById('print').hidden = false; document.getElementById('dlall').hidden = false;
+
+    const crumbs = [`<a href="#uk">UK</a>`];
+    if (main.type === 'la') crumbs.push(`<a href="#${encodeURIComponent(reg.name.toLowerCase())}">${esc(reg.name)}</a>`);
+    if (main !== U) crumbs.push(`<span aria-current="page">${esc(main.name)}</span>`);
+    const f = CC.figures(main, L, T);
+
+    app.innerHTML = `
+    <section class="phead"><div class="wrap">
+      <div class="print-head"><img src="../cleancities.svg" width="131" height="28" alt="Clean Cities"><span>Carspreading council profile · data to June 2026 · Data to June 2026</span></div>
+      <nav class="crumbs" aria-label="Breadcrumb">${crumbs.join('<span aria-hidden="true"> › </span>')}</nav>
+      <div class="phead-row">
+        <div><h1 class="cc-display">${esc(longName(main))}</h1>
+          <p class="meta cc-num">${main.type === 'la' ? `${esc(main.region)} · ` : ''}${fmt(f.cars)} cars and ${fmt(f.lgv)} vans licensed, June 2026</p></div>
+        <div class="find cc-noprint"><label class="lab">Find another area</label><div id="findmount"></div></div>
+      </div>
+      <div class="flags">${sel.map((p) => CC.fleetNote(p)).join('')}</div>
+      <div class="cmp">
+        <span class="lab">${isCmp ? 'Comparing' : 'Compare'}</span>
+        <div>
+          <div class="chips">${sel.map((p, i) => `<span class="cc-chip${i ? '' : ' main'}" style="--c:${COL.series[i]}">${esc(longName(p))}${i ? `<button type="button" data-rm="${i}" aria-label="Stop comparing ${esc(p.name)}">×</button>` : ''}</span>`).join('')}
+            ${main === U ? '' : `<span class="cc-chip" style="--c:${COL.uk}">UK <span class="sw">reference</span></span>`}</div>
+          <div class="addbox cc-noprint">${sel.length < 3 ? `<div id="addmount"></div><div class="sugg" id="sugg"></div>` : `<span class="full">Comparing the maximum of three areas. Remove one to add another.</span>`}</div>
+        </div>
+      </div>
+    </div></section>
+
+    <div class="wrap">
+      <section class="hero" aria-labelledby="h-car">
+        <div class="sec-h"><span class="no" aria-hidden="true">·</span><h2 class="cc-display" id="h-car">The average car, to scale</h2></div>
+        <p class="dek">${isCmp ? 'Each area’s average car by model mix in June 2026, drawn to scale in a standard 2.4 × 4.8 m parking bay.' : 'The average car licensed here by model mix, drawn to scale in a standard 2.4 × 4.8 m parking bay. Dashed: end of 2014. Filled: June 2026.'}</p>
+        ${heroHTML(sel)}
+      </section>
+      ${SECTIONS.map((s) => sectionHTML(s, sel, openSet.has(s.key))).join('')}
+      <section class="pkey" aria-hidden="true">
+        <div class="sec-h"><span class="no">·</span><h2 class="cc-display">Key charts</h2></div>
+        <div class="ch-grid" style="--n:2">
+          ${chartShell('p-mass', 'Average car weight', 'kg, end of 2014 to June 2026', legendHTML(sel))}
+          ${chartShell('p-heavy', 'Cars of 2 tonnes or more', '% of cars', legendHTML(sel))}
+          ${chartShell('p-dimH', 'Average height (model mix)', 'mm', legendHTML(sel))}
+          ${chartShell('p-fuel', 'By fuel type, June 2026', 'Average weight (kg) and SUV share', fuelLegend())}
+        </div>
+      </section>
+      <section class="method" aria-labelledby="h-method"><h2 class="cc-display" id="h-method">How these figures are made</h2>${CC.METHOD}</section>
+    </div>`;
+
+    // wire up
+    CC.search(document.getElementById('findmount'), T, (p) => go([p, ...sel.slice(1).filter((q) => q !== p)]), { placeholder: 'Council, region or UK', label: 'Find another area' });
+    document.querySelector('.find .lab').htmlFor = document.querySelector('#findmount input').id;
+    app.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => go(sel.filter((_, i) => i !== +b.dataset.rm))));
+    if (sel.length < 3) {
+      CC.search(document.getElementById('addmount'), T, (p) => go([...sel, p]), { placeholder: 'Add a council to compare', label: 'Add a council to compare', includeUK: false, exclude: (p) => sel.includes(p) });
+      suggestions(sel);
+    }
+    app.querySelectorAll('.explore-btn').forEach((b) => b.addEventListener('click', () => {
+      const key = b.dataset.sec, open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      const panel = document.getElementById(`panel-${key}`); panel.hidden = !open;
+      if (open) drawPanel(key);
+      const set = new Set((st.m || '').split(',').filter(Boolean)); open ? set.add(key) : set.delete(key);
+      st.m = [...set].join(',') || null; CC.writeState(st, T, true);
+    }));
+    app.querySelectorAll('[data-nums]').forEach((b) => b.addEventListener('click', () => {
+      const box = document.getElementById(b.dataset.nums), open = box.hidden;
+      box.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Hide the numbers' : 'Show the numbers';
+    }));
+    app.querySelectorAll('[data-csv]').forEach((b) => b.addEventListener('click', () => {
+      const [sec, t] = b.dataset.csv.split(':'); const tb = TABLES[sec](sel)[+t];
+      CC.download(`carspreading-${CC.slug(sel.map(nameOf).join(' '))}-${tb.file}.csv`, tb.rows);
+    }));
+    for (const k of openSet) if (SECTIONS.some((s) => s.key === k)) drawPanel(k);
+    drawPrintCharts(sel);
+  }
+
+  function suggestions(sel) {
+    const main = sel[0], box = document.getElementById('sugg');
+    let list = main.type === 'la' ? T.neighbours(main) : T.places.filter((p) => p.type === 'region');
+    list = list.filter((p) => !sel.includes(p));
+    const lab = main.type === 'la' ? `Also in ${esc(main.region)}:` : 'Regions and nations:';
+    const shown = showAllSugg ? list : list.slice(0, 6);
+    box.innerHTML = list.length ? `<span>${lab}</span>${shown.map((p) => `<button type="button" data-add="${esc(p.name)}">+ ${esc(p.name)}</button>`).join('')}${list.length > 6 ? `<button type="button" class="more" aria-expanded="${showAllSugg}">${showAllSugg ? 'Fewer' : `${list.length - 6} more`}</button>` : ''}` : '';
+    box.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => { showAllSugg = false; go([...sel, T.find(b.dataset.add)]); }));
+    const m = box.querySelector('.more'); if (m) m.addEventListener('click', () => { showAllSugg = !showAllSugg; suggestions(sel); box.querySelector('.more')?.focus(); });
+  }
+
+  // ---------------- hero ----------------
+  function heroHTML(sel) {
+    const isCmp = sel.length > 1, p = sel[0];
+    const B = CC.BAY, cx = B.L / 2, cy = B.W / 2;
+    const fr = p.dim, Ln = fr.L[L], Wn = fr.W[L], L0 = fr.L[0], W0 = fr.W[0];
+    // top-down bay
+    let cars = '';
+    if (!isCmp) {
+      cars = CC.carTop(Ln, Wn, { cx, cy, fill: COL.pink, opacity: 0.92 }) + CC.carTop(L0, W0, { cx, cy, fill: 'none', stroke: COL.navy, dash: '70 55' })
+        + `<text x="${cx}" y="${cy + 70}" text-anchor="middle" font-size="210" font-weight="700" fill="#fff" font-family="Montserrat, sans-serif">${fmt(Ln)} × ${fmt(Wn)} mm</text>`;
+    } else {
+      cars = sel.map((q, i) => CC.carTop(q.dim.L[L], q.dim.W[L], { cx, cy, fill: i === 0 ? COL.series[0] : 'none', opacity: i === 0 ? 0.22 : 1 })
+        + CC.carTop(q.dim.L[L], q.dim.W[L], { cx, cy, fill: 'none', stroke: COL.series[i] })).join('')
+        + (sel.includes(U) ? '' : CC.carTop(U.dim.L[L], U.dim.W[L], { cx, cy, fill: 'none', stroke: COL.uk, dash: '70 55' }));
+    }
+    const bay = `<svg class="bay-svg" viewBox="-420 -520 5640 3420" role="img" aria-label="${esc(isCmp ? 'Average car outlines in a 2.4 by 4.8 metre parking bay for ' + sel.map(nameOf).join(', ') : `Average car in ${nameOf(p)}: ${fmt(Ln)} by ${fmt(Wn)} mm in a 4,800 by 2,400 mm bay`)}">
+      <rect x="-420" y="-260" width="5640" height="2920" fill="#e9edf3"/>
+      <path d="M0,0 H${B.L} V${B.W} H0" fill="none" stroke="#fff" stroke-width="100"/>
+      ${cars}
+      <g font-family="Montserrat, sans-serif" font-size="150" fill="${COL.ink3}">
+        <path d="M0,-380 H${B.L}" stroke="${COL.ink3}" stroke-width="14"/><path d="M0,-440 v120 M${B.L},-440 v120" stroke="${COL.ink3}" stroke-width="14"/>
+        <text x="${cx}" y="-420" text-anchor="middle">Bay 4,800 mm</text>
+        <text x="-300" y="${cy}" text-anchor="middle" transform="rotate(-90 -300 ${cy})">2,400 mm</text>
+      </g></svg>`;
+    // side view
+    const maxL = Math.max(...sel.map((q) => q.dim.L[L]), L0), maxH = Math.max(...sel.map((q) => q.dim.H[L]), fr.H[0], U.dim.H[L]);
+    let side = '';
+    if (!isCmp) {
+      side = CC.carSide(Ln, fr.H[L], { fill: COL.pink, opacity: 0.92 }) + CC.carSide(L0, fr.H[0], { fill: 'none', stroke: COL.navy, dash: '70 55' })
+        + `<g font-family="Montserrat, sans-serif" font-size="150" fill="${COL.navy}"><path d="M${maxL + 160},0 V${-fr.H[L]} M${maxL + 100},${-fr.H[L]} h120 M${maxL + 100},0 h120" stroke="${COL.navy}" stroke-width="16"/>
+          <text x="${maxL + 280}" y="${-fr.H[L] / 2}" font-weight="700">${fmt(fr.H[L])}</text><text x="${maxL + 280}" y="${-fr.H[L] / 2 + 180}">mm tall</text></g>`;
+    } else {
+      side = sel.map((q, i) => CC.carSide(q.dim.L[L], q.dim.H[L], { fill: 'none', stroke: COL.series[i] })).join('')
+        + (sel.includes(U) ? '' : CC.carSide(U.dim.L[L], U.dim.H[L], { fill: 'none', stroke: COL.uk, dash: '70 55' }));
+    }
+    const sideSvg = `<svg class="side-svg" viewBox="-150 ${-maxH - 220} ${maxL + 1250} ${maxH + 300}" role="img" aria-label="Side view of the average car to scale">
+      <path d="M-150,0 H${maxL + 1100}" stroke="${COL.ink3}" stroke-width="14"/>
+      ${[1000, 1500].map((h) => `<g><path d="M-150,${-h} H${maxL + 60}" stroke="${COL.rule}" stroke-width="10" stroke-dasharray="40 40"/><text x="-140" y="${-h - 30}" font-size="120" fill="${COL.ink3}" font-family="Montserrat, sans-serif">${fmt(h)} mm</text></g>`).join('')}
+      ${side}</svg>`;
+
+    let stats;
+    if (!isCmp) {
+      const dl = Ln - L0, dw = Wn - W0, dh = fr.H[L] - fr.H[0];
+      stats = `<div class="bay-stats cc-num">
+        <div><b>${fmt((Ln / B.L) * 100, 0)}%</b><span>of the bay’s length filled (${fmt(Ln)} mm, ${sgn(dl)} mm since 2014)</span></div>
+        <div><b>${fmt((Wn / B.W) * 100, 0)}%</b><span>of the bay’s width filled (${fmt(Wn)} mm, ${sgn(dw)} mm since 2014)</span></div>
+      </div>`;
+      return `<div class="hero-grid">
+        <figure><p class="fig-t">From above, in a 2.4 × 4.8 m bay</p>${bay}
+          <div class="keyrow"><span><i style="background:${COL.pink}"></i>June 2026</span><span><i style="border:2px dashed ${COL.navy}"></i>End of 2014</span></div>${stats}</figure>
+        <figure><p class="fig-t">From the side</p>${sideSvg}
+          <div class="bay-stats cc-num"><div><b>${sgn(dh)} mm</b><span>taller on average than the 2014 model mix (${fmt(fr.H[0])} → ${fmt(fr.H[L])} mm)</span></div>
+          ${p === U ? `<div><b>${pct(fr.cover[L], 0)}</b><span>of cars matched to a model size</span></div>` : `<div><b>${sgn(fr.H[L] - U.dim.H[L])} mm</b><span>vs the UK average car (${fmt(U.dim.H[L])} mm)</span></div>`}</div>
+          <figcaption>Model mix only: one fixed size per model, so changes show the switch to bigger models. ${pct(fr.cover[L])} of cars matched to a model size.</figcaption></figure>
+      </div>`;
+    }
+    const all = sel.includes(U) ? sel : [...sel, U];
+    const rows = all.map((q) => { const i = sel.indexOf(q); return { q, c: i >= 0 ? COL.series[i] : COL.uk, dash: i < 0 }; });
+    stats = `<div class="cc-tablewrap"><table class="cc-table bay-legend"><thead><tr><th scope="col">June 2026</th><th scope="col">Length</th><th scope="col">% of bay</th><th scope="col">Width</th><th scope="col">% of bay</th><th scope="col">Height</th></tr></thead><tbody>
+      ${rows.map(({ q, c, dash }) => `<tr><th scope="row"><span class="sw${dash ? ' dash' : ''}" style="--c:${c}"></span>${esc(nameOf(q))}</th><td>${fmt(q.dim.L[L])}</td><td>${fmt((q.dim.L[L] / B.L) * 100, 1)}%</td><td>${fmt(q.dim.W[L])}</td><td>${fmt((q.dim.W[L] / B.W) * 100, 1)}%</td><td>${fmt(q.dim.H[L])}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    return `<div class="hero-grid">
+      <figure><p class="fig-t">From above, in a 2.4 × 4.8 m bay</p>${bay}</figure>
+      <figure><p class="fig-t">From the side</p>${sideSvg}
+        <figcaption>Outlines differ by only a few millimetres between areas: the change is in the mix, not any single car. Sizes in mm.</figcaption></figure>
+    </div><div style="background:#fff;border:1px solid var(--rule);border-top:0;padding:8px 18px 10px">${stats}</div>`;
+  }
+
+  // ---------------- sections ----------------
+  function sectionHTML(s, sel, open) {
+    const isCmp = sel.length > 1, p = sel[0];
+    let body;
+    if (!isCmp) {
+      body = `<div class="tiles">${s.metrics.map((m) => tileHTML(m, p)).join('')}</div>`;
+    } else {
+      const cols = sel.includes(U) ? sel : [...sel, U];
+      const colour = (q) => { const i = sel.indexOf(q); return i >= 0 ? COL.series[i] : COL.uk; };
+      body = `<div class="cgrid" role="table" aria-label="${esc(s.title)} compared" style="--cols:repeat(${cols.length}, minmax(0,1fr))">
+        <div class="hrow" role="row">${cols.map((q) => `<div role="columnheader" class="${sel.includes(q) ? '' : 'uk'}" style="--c:${colour(q)}">${esc(nameOf(q))}</div>`).join('')}</div>
+        ${s.metrics.map((m) => `<div class="mlab" role="row"><span role="rowheader">${esc(m.label)}${m.fuel ? ' (plug-in hybrids)' : ''}</span></div>
+          <div class="mrow" role="row">${cols.map((q) => cellHTML(m, q, colour(q), !sel.includes(q))).join('')}</div>`).join('')}
+      </div>`;
+    }
+    const srcLine = s.src(p);
+    return `<section class="sec" id="sec-${s.key}" aria-labelledby="h-${s.key}">
+      <div class="sec-h"><span class="no" aria-hidden="true">${s.no}</span><h2 class="cc-display" id="h-${s.key}">${s.title}</h2></div>
+      <p class="dek">${esc(s.q)} ${dekFor(s.key, p)}</p>
+      ${body}
+      <div class="sec-foot"><p class="src">${srcLine}</p>
+        <button type="button" class="cc-btn explore-btn" data-sec="${s.key}" aria-expanded="${open}" aria-controls="panel-${s.key}">Explore ${s.title.toLowerCase()} <span class="chev" aria-hidden="true">▾</span></button></div>
+      <div class="panel" id="panel-${s.key}" ${open ? '' : 'hidden'}>${panelHTML(s.key, sel)}</div>
+    </section>`;
+  }
+  function dekFor(key, p) {
+    const n = nameOf(p);
+    if (key === 'weight') { const h = heavyS(p); return `In ${esc(n)}, ${pct(h[0])} of cars weighed 2 tonnes or more at the end of 2014; by June 2026 it was ${pct(h[L])}.`; }
+    if (key === 'pu') { const t = puTot(p), v = puVanShare(p)[L]; return t[L] ? `${fmt(v, 0)}% of pick-ups here are licensed as vans.` : ''; }
+    if (key === 'phev') { const f = p.fuel; return f?.PHEV ? `Here ${pct(f.PHEV.suv)} of plug-in hybrids are SUVs, against ${pct(f.ICE.suv)} of petrol, diesel and hybrid cars.` : ''; }
+    return '';
+  }
+  function tileHTML(m, p) {
+    if (m.fuel) {
+      const v = p.fuel?.PHEV?.[m.fuel];
+      return `<div class="tile"><span class="lab">${esc(m.label)}</span>
+        <span class="big">${m.unit === '%' ? `${fmt(v, 1)}<small>%</small>` : `${fmt(v)}<small>${m.unit}</small>`}</span>
+        <span class="chg">Plug-in hybrids, June 2026</span>${minibars(p, m.fuel)}
+        <span class="note">${esc(m.note(p))}</span><span class="vs">${esc(m.vs(p))}</span></div>`;
+    }
+    const s = m.s(p);
+    return `<div class="tile"><span class="lab">${esc(m.label)}</span>
+      <span class="big">${valStr(m, s[L])}</span><span class="chg">${esc(m.chg(s, p))}</span>
+      ${spark(s, COL.pink, m.ref && p !== U ? m.s(U) : null)}${sparkAxis}
+      <span class="vs">${p === U ? 'This is the UK figure' : esc(m.vs(p))}</span></div>`;
+  }
+  function cellHTML(m, q, color, isRef) {
+    if (m.fuel) {
+      const f = q.fuel || {}, v = f.PHEV?.[m.fuel], ice = f.ICE?.[m.fuel];
+      return `<div class="cell${isRef ? ' ukc' : ''}" role="cell"><div class="v">${m.unit === '%' ? `${fmt(v, 1)}<small>%</small>` : `${fmt(v)}<small>${m.unit}</small>`}</div>
+        <div class="c">Petrol/diesel ${m.unit === '%' ? pct(ice) : `${fmt(ice)} kg`}</div></div>`;
+    }
+    const s = m.s(q);
+    return `<div class="cell${isRef ? ' ukc' : ''}" role="cell"><div class="v">${valStr(m, s[L])}</div>${spark(s, color)}<div class="c">${esc(m.chg(s, q))}</div></div>`;
+  }
+
+  // ---------------- tables per section ----------------
+  const placesFor = (sel) => { const out = [...sel]; const r = region(sel[0]); if (r && !out.includes(r)) out.push(r); if (!out.includes(U)) out.push(U); return out; };
+  const TABLES = {
+    dim: (sel) => [{ title: 'Average size by model mix', file: 'dimensions', rows: [['Area', 'Snapshot', 'Height (mm)', 'Width (mm)', 'Length (mm)', 'Cars matched to a model size (%)'],
+      ...placesFor(sel).flatMap((p) => rng((i) => [longName(p), T.label(i), p.dim.H[i], p.dim.W[i], p.dim.L[i], p.dim.cover[i]]))] }],
+    weight: (sel) => [
+      { title: 'Weight over time', file: 'car-weight', rows: [['Area', 'Snapshot', 'Average weight (kg)', 'Under 1.5 t (%)', '1.5 to 2 t (%)', '2 to 2.4 t (%)', '2.4 t and over (%)', '2 t or more (%)', 'SUVs (%)'],
+        ...placesFor(sel).flatMap((p) => rng((i) => [longName(p), T.label(i), p.mass[i], ...p.bands.map((b) => b[i]), heavyS(p)[i], p.suv[i]]))] },
+      { title: 'Most common 2-tonne models, June 2026', file: 'two-tonne-models', rows: [['Area', 'Model', 'Cars licensed'], ...placesFor(sel).flatMap((p) => (p.heavy || []).map(([mdl, n]) => [longName(p), CC.title(mdl), n]))] }],
+    pu: (sel) => [
+      { title: 'Pick-ups over time', file: 'pick-ups', rows: [['Area', 'Snapshot', 'Licensed as cars', 'Licensed as vans', 'Total', 'Per 10,000 cars and vans'],
+        ...placesFor(sel).flatMap((p) => { const c = puCars(p), v = puVans(p), k = pu10k(p); return rng((i) => [longName(p), T.label(i), c[i], v[i], c[i] + v[i], +k[i].toFixed(1)]); })] },
+      { title: 'Pick-ups by model, June 2026 (with end of 2014 total)', file: 'pick-ups-by-model', rows: [['Area', 'Model', 'Licensed as cars', 'Licensed as vans', 'Total', 'Total at end of 2014'],
+        ...placesFor(sel).flatMap((p) => T.D.pickupModels.map((mdl) => { const [c, v] = p.pu[mdl] || [rng(() => 0), rng(() => 0)]; return [longName(p), mdl, c[L], v[L], c[L] + v[L], c[0] + v[0]]; }))] }],
+    phev: (sel) => [
+      { title: 'Cars by fuel type over time', file: 'fuel-over-time', rows: [['Area', 'Snapshot', 'Plug-in hybrid', 'Electric', 'Petrol, diesel and hybrid', 'Plug-in hybrid (% of cars)'],
+        ...placesFor(sel).flatMap((p) => rng((i) => [longName(p), T.label(i), p.fuel?.PHEV?.n[i], p.fuel?.BEV?.n[i], p.fuel?.ICE?.n[i], +(phevShare(p)[i] ?? 0).toFixed(2)]))] },
+      { title: 'By fuel type, June 2026', file: 'fuel-comparison', rows: [['Area', 'Fuel type', 'Cars', 'Average weight (kg)', 'Average height (mm)', 'SUVs (%)'],
+        ...placesFor(sel).flatMap((p) => ['PHEV', 'BEV', 'ICE'].map((k) => { const f = p.fuel?.[k] || {}; return [longName(p), CC.FUEL_NAMES[k], f.n?.[L], f.mass, f.H, f.suv]; }))] }],
+  };
+
+  // ---------------- explore panels ----------------
+  function seriesPlaces(sel) {
+    const out = sel.map((p, i) => ({ p, name: nameOf(p), c: COL.series[i], w: 2.4 }));
+    const r = region(sel[0]); if (r && !sel.includes(r)) out.push({ p: r, name: `${r.name} (region)`, c: COL.region, w: 1.6 });
+    if (!sel.includes(U)) out.push({ p: U, name: 'UK', c: COL.uk, w: 1.6, dash: '5 4' });
+    return out;
+  }
+  const legendHTML = (sel) => `<div class="legend">${seriesPlaces(sel).map((s) => `<span class="${s.dash ? 'dash' : ''}" style="--c:${s.c}">${esc(s.name)}</span>`).join('')}</div>`;
+  const fuelLegend = () => `<div class="legend">${['PHEV', 'BEV', 'ICE'].map((k) => `<span class="blk" style="--c:${COL.fuel[k]}">${CC.FUEL_NAMES[k]}</span>`).join('')}</div>`;
+  const chartShell = (id, t, sub, extra = '') => `<div class="ch"><h3>${esc(t)}</h3><p class="sub">${esc(sub)}</p>${extra}<div class="cc-plot" data-chart="${id}"></div></div>`;
+
+  function panelHTML(key, sel) {
+    const lg = legendHTML(sel);
+    let charts = '';
+    if (key === 'dim') charts = `<div class="ch-grid" style="--n:3">${chartShell('dimH', 'Height', 'mm, model mix', lg)}${chartShell('dimW', 'Width', 'mm, model mix', lg)}${chartShell('dimL', 'Length', 'mm, model mix', lg)}</div>`;
+    if (key === 'weight') charts = `<div class="ch-grid" style="--n:2">${chartShell('mass', 'Average car weight', 'kg, end of 2014 to June 2026', lg)}${chartShell('heavy', 'Cars of 2 tonnes or more', '% of cars', lg)}</div>
+      <div class="ch-grid" style="--n:2;margin-top:22px">${chartShell('bands', 'How the weight range shifted', '% of cars in each weight band, end of 2014 and June 2026')}
+      <div class="ch"><h3>Most common 2-tonne models</h3><p class="sub">Cars licensed, June 2026</p>${heavyLists(sel)}</div></div>`;
+    if (key === 'pu') charts = `<div class="ch-grid" style="--n:2">${chartShell('pu10k', 'Pick-ups per 10,000 cars and vans', 'All 11 models, cars and vans combined (hover for counts)', lg)}${chartShell('pumodel', 'By model, June 2026', 'Licensed as cars and as vans', `<div class="legend"><span class="blk" style="--c:${COL.cars}">As cars</span><span class="blk" style="--c:${COL.vans}">As vans</span></div>`)}</div>`;
+    if (key === 'phev') charts = `<div class="ch-grid" style="--n:2">${chartShell('phev', 'Plug-in hybrids as a share of cars', '% of cars (hover for counts)', lg)}${chartShell('fuel', 'By fuel type, June 2026', 'Average weight, height and SUV share', fuelLegend())}</div>`;
+    const tabs = TABLES[key](sel);
+    return `${charts}
+      <div class="num-bar"><button type="button" class="cc-btn quiet" data-nums="nums-${key}" aria-expanded="false" aria-controls="nums-${key}">Show the numbers</button>
+        ${tabs.map((t, i) => `<button type="button" class="cc-btn quiet" data-csv="${key}:${i}">Download CSV${tabs.length > 1 ? `: ${esc(t.file.replace(/-/g, ' '))}` : ''}</button>`).join('')}</div>
+      <div class="numbers" id="nums-${key}" hidden>${tabs.map((t) => `<div class="tblock"><div class="cc-tablewrap">${CC.table(t.rows, { caption: t.title })}</div></div>`).join('')}</div>`;
+  }
+  function heavyLists(sel) {
+    return sel.map((p, i) => {
+      const h = p.heavy || []; const max = Math.max(1, ...h.map((x) => x[1]));
+      return `${sel.length > 1 ? `<p style="font-size:12.5px;font-weight:700;margin:${i ? '12px' : '0'} 0 4px;color:${COL.series[i] === COL.pink ? COL.pinkInk : COL.series[i]}">${esc(nameOf(p))}</p>` : ''}
+        <ul class="models" style="--c:${COL.series[i]}">${h.length ? h.map(([mdl, n]) => `<li><span>${esc(CC.title(mdl))}</span><i style="width:${(n / max) * 100}%"></i><b>${fmt(n)}</b></li>`).join('') : '<li>No data</li>'}</ul>`;
+    }).join('');
+  }
+
+  // ---------------- Plot charts ----------------
+  const yearTip = (sp, get, f) => (d) => `${T.label(d.i)}\n` + sp.map((s) => `${s.name}: ${f(get(s.p)[d.i], s.p, d.i)}`).join('\n');
+  function lineChart(sel, get, { width, height = width <= 360 ? 170 : 230, f = (v) => fmt(v), tf, zero = false }) {
+    const sp = seriesPlaces(sel);
+    const marks = [Plot.gridY({ stroke: COL.rule, strokeOpacity: 1 })];
+    if (zero) marks.push(Plot.ruleY([0], { stroke: COL.ink3 }));
+    for (const s of [...sp].reverse()) {
+      const data = get(s.p).map((v, i) => ({ i, d: T.years[i], v })).filter((r) => r.v != null);
+      marks.push(Plot.lineY(data, { x: 'd', y: 'v', stroke: s.c, strokeWidth: s.w, strokeDasharray: s.dash || undefined }));
+      marks.push(Plot.dot(data.slice(-1), { x: 'd', y: 'v', fill: s.c, r: 3 }));
+    }
+    const yr = rng((i) => ({ i, d: T.years[i], v: Math.max(...sp.map((s) => get(s.p)[i] ?? -Infinity)) }));
+    marks.push(Plot.ruleX(yr, Plot.pointerX({ x: 'd', stroke: COL.ink3, strokeDasharray: '2 2' })));
+    marks.push(Plot.tip(yr, Plot.pointerX({ x: 'd', y: 'v', title: yearTip(sp, get, f), fontSize: 12 })));
+    return Plot.plot({ width, height, marginLeft: 50, marginRight: 14, marginTop: 14, style: { fontFamily: 'Montserrat, sans-serif', fontSize: '11px', color: COL.ink2 },
+      x: { type: 'time', label: null, ticks: width < 420 ? 4 : 6, tickFormat: '%Y' }, y: { label: null, grid: false, zero, tickFormat: tf, nice: true }, marks });
+  }
+  function bandsChart(sel, width) {
+    const sp = seriesPlaces(sel).filter((s) => s.p !== region(sel[0]));
+    const rows = [];
+    for (const s of sp) for (const i of [0, L]) CC.BAND_NAMES.forEach((b, k) => rows.push({ row: `${s.name} · ${i ? 'June 2026' : '2014'}`, band: b, v: s.p.bands[k][i] ?? 0, k }));
+    return Plot.plot({ width, height: 34 + rows.length / 4 * 26, marginLeft: Math.min(150, width * 0.38), marginRight: 10, style: { fontFamily: 'Montserrat, sans-serif', fontSize: '11px', color: COL.ink2 },
+      x: { label: '% of cars', domain: [0, 100] }, y: { label: null, domain: [...new Set(rows.map((r) => r.row))] },
+      color: { domain: CC.BAND_NAMES, range: COL.bands, legend: true },
+      marks: [Plot.barX(rows, Plot.stackX({ x: 'v', y: 'row', fill: 'band', order: CC.BAND_NAMES, inset: 0.5 })),
+        Plot.tip(rows, Plot.pointer(Plot.stackX({ x: 'v', y: 'row', z: 'band', order: CC.BAND_NAMES, title: (d) => `${d.row}\n${d.band}: ${pct(d.v)}` })))] });
+  }
+  function puModelChart(sel, width) {
+    const models = T.D.pickupModels.filter((m) => sel.some((p) => p.pu[m] && (p.pu[m][0][L] + p.pu[m][1][L]) > 0));
+    const rows = [];
+    for (const p of sel) for (const m of models) { const [c, v] = p.pu[m] || [rng(() => 0), rng(() => 0)]; rows.push({ place: nameOf(p), m, t: 'As cars', v: c[L] }, { place: nameOf(p), m, t: 'As vans', v: v[L] }); }
+    const total = (r) => rows.filter((x) => x.place === r.place && x.m === r.m).reduce((a, x) => a + x.v, 0);
+    const isCmp = sel.length > 1;
+    const fy = isCmp ? 'place' : undefined;
+    return Plot.plot({ width, height: 30 + models.length * 20 * sel.length + (isCmp ? 12 * sel.length : 0), marginLeft: 112, marginRight: isCmp ? 96 : 34, style: { fontFamily: 'Montserrat, sans-serif', fontSize: '11px', color: COL.ink2 },
+      x: { label: 'Pick-ups licensed', grid: true }, y: { label: null, domain: models },
+      fy: isCmp ? { label: null, domain: sel.map(nameOf) } : undefined,
+      color: { domain: ['As cars', 'As vans'], range: [COL.cars, COL.vans] },
+      marks: [Plot.frame({ stroke: COL.rule, strokeOpacity: isCmp ? 1 : 0 }),
+        Plot.barX(rows, Plot.stackX({ x: 'v', y: 'm', fy, fill: 't', inset: 0.5 })),
+        Plot.text(rows.filter((r) => r.t === 'As vans'), { x: (d) => total(d), y: 'm', fy, text: (d) => fmt(total(d)), dx: 4, textAnchor: 'start', fill: COL.navy }),
+        Plot.tip(rows, Plot.pointer(Plot.stackX({ x: 'v', y: 'm', fy, z: 't', title: (d) => `${d.place}, ${d.m}
+${d.t}: ${fmt(d.v)}
+Total: ${fmt(total(d))}` })))] });
+  }
+  function fuelChart(sel, width, metrics = ['mass', 'H', 'suv']) {
+    const lab = { mass: 'Weight (kg)', H: 'Height (mm)', suv: 'SUVs (%)' };
+    const short = { PHEV: 'Plug-in', BEV: 'Electric', ICE: 'Petrol/diesel' };
+    const rows = [];
+    for (const p of sel) for (const k of ['PHEV', 'BEV', 'ICE']) for (const m of metrics) rows.push({ place: nameOf(p), k, f: short[k], m: lab[m], v: p.fuel?.[k]?.[m] ?? null });
+    const wrap = document.createElement('div'); wrap.style.display = 'grid'; wrap.style.gridTemplateColumns = width > 460 ? '1fr 1fr' : '1fr'; wrap.style.gap = '10px 18px';
+    const w = width > 460 ? Math.floor((width - 18) / 2) : width;
+    const isCmp = sel.length > 1;
+    for (const m of metrics) {
+      const d = rows.filter((r) => r.m === lab[m]);
+      const box = document.createElement('div');
+      box.innerHTML = `<p style="font-size:12px;font-weight:600;margin-bottom:2px">${lab[m]}</p>`;
+      const yv = isCmp ? (r) => `${r.place} · ${r.f}` : 'f';
+      box.append(Plot.plot({ width: w, height: 20 + d.length * 17, marginLeft: isCmp ? 128 : 80, marginRight: 44, style: { fontFamily: 'Montserrat, sans-serif', fontSize: '10.5px', color: COL.ink2 },
+        x: { axis: null, domain: [0, Math.max(...d.map((r) => r.v || 0)) * 1.05 || 1] }, y: { label: null, domain: d.map((r) => (isCmp ? `${r.place} · ${r.f}` : r.f)), tickSize: 0 },
+        marks: [Plot.barX(d.filter((r) => r.v != null), { x: 'v', y: yv, fill: (r) => COL.fuel[r.k], inset: 1.5 }),
+          Plot.text(d, { x: (r) => r.v ?? 0, y: yv, text: (r) => (r.v == null ? 'n/a' : m === 'suv' ? pct(r.v) : fmt(r.v)), dx: 4, textAnchor: 'start', fill: COL.navy, fontWeight: 600 }),
+          Plot.tip(d.filter((r) => r.v != null), Plot.pointerY({ x: 'v', y: yv, title: (r) => `${r.place}, ${CC.FUEL_NAMES[r.k]}\n${lab[m]}: ${m === 'suv' ? pct(r.v) : fmt(r.v)}` }))] }));
+      wrap.append(box);
+    }
+    return wrap;
+  }
+
+  function build(id, sel, width) {
+    switch (id) {
+      case 'dimH': case 'p-dimH': return lineChart(sel, (p) => p.dim.H, { width });
+      case 'dimW': return lineChart(sel, (p) => p.dim.W, { width });
+      case 'dimL': return lineChart(sel, (p) => p.dim.L, { width });
+      case 'mass': case 'p-mass': return lineChart(sel, (p) => p.mass, { width, f: (v) => `${fmt(v)} kg` });
+      case 'heavy': case 'p-heavy': return lineChart(sel, heavyS, { width, f: (v) => pct(v), tf: (v) => `${v}%`, zero: true });
+      case 'bands': return bandsChart(sel, width);
+      case 'pu10k': return lineChart(sel, pu10k, { width, zero: true, f: (v, p, i) => `${fmt(v, 1)} (${fmt(puTot(p)[i])} pick-ups)` });
+      case 'pumodel': return puModelChart(sel, width);
+      case 'phev': return lineChart(sel, phevShare, { width, zero: true, tf: (v) => `${v}%`, f: (v, p, i) => `${pct(v, 2)} (${fmt(phevN(p)[i])} cars)` });
+      case 'fuel': return fuelChart(sel, width);
+      case 'p-fuel': return fuelChart(sel, width, ['mass', 'suv']);
+    }
+  }
+  function drawIn(root, sel, fixedW) {
+    root.querySelectorAll('[data-chart]').forEach((el) => {
+      const w = fixedW || Math.max(260, Math.floor(el.clientWidth || el.parentElement.clientWidth || 600));
+      el.replaceChildren(build(el.dataset.chart, sel, w));
+    });
+  }
+  function drawPanel(key) { const p = document.getElementById(`panel-${key}`); if (p && !p.hidden) drawIn(p, st.councils); }
+  function drawPrintCharts(sel) { const k = app.querySelector('.pkey'); if (k) drawIn(k, sel, 340); }
+
+  // ---------------- global actions ----------------
+  document.getElementById('print').addEventListener('click', () => window.print());
+  document.getElementById('dlall').addEventListener('click', () => CC.download(`carspreading-all-figures-${CC.slug(st.councils.map(nameOf).join(' '))}.csv`, CC.allRows(placesFor(st.councils), T)));
+  document.getElementById('home').addEventListener('click', (e) => { e.preventDefault(); st = { councils: [], m: null, y: L }; history.pushState(null, '', location.pathname); render(); });
+  const reread = () => { st = CC.readState(T); render(); };
+  window.addEventListener('popstate', reread);
+  window.addEventListener('hashchange', reread);
+  let rz, lastW = innerWidth;
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 20) return; lastW = innerWidth; app.querySelectorAll('.panel:not([hidden])').forEach((p) => drawIn(p, st.councils)); }, 200); });
+
+  // normalise #hackney to #c=hackney without adding a history entry
+  if (st.councils.length) CC.writeState(st, T, true);
+  render();
+})();
+</script>
+</body>
+</html>

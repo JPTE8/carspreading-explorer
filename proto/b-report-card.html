@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Council report card | Clean Cities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #147dd9; --cyan: #0bd9d9; --pink: #d943c0; --pink-t: #b8329f; --navy: #071e3d; --deep: #0d4f9c;
+  --teal: #18b8c9; --ink-2: #47566f; --ink-3: #626f87; --rule: #dfe4ee; --wash: #f3f6fb; --bg: #FAF9F6;
+  --band: linear-gradient(120deg, #1170c8 0%, #0a7a94 100%);
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--navy); font: 400 15px/1.55 Montserrat, system-ui, sans-serif; overflow-x: hidden; }
+h1, h2, h3, p, ul, figure { margin: 0; }
+b { font-weight: 700; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.num, .tile, table, .readout { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* header */
+.top { background: #fff; border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 14px; color: var(--navy); text-decoration: none; min-width: 0; }
+.brand img { display: block; flex: none; }
+.brand span { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: 19px; letter-spacing: .01em; padding-left: 14px; border-left: 1px solid var(--rule); white-space: nowrap; }
+.demo { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+
+/* band */
+.band { background: var(--band); color: #fff; }
+.band .wrap { display: grid; grid-template-columns: 1fr auto; gap: 8px 32px; align-items: end; padding-top: 26px; padding-bottom: 24px; }
+.kicker { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .92; }
+h1 { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: clamp(40px, 6vw, 68px); line-height: .95; letter-spacing: -.01em; margin-top: 6px; overflow-wrap: anywhere; }
+.band .sub { grid-column: 1 / -1; font-size: 14px; font-weight: 500; max-width: 52em; }
+.finder { position: relative; width: 300px; max-width: 100%; }
+.finder label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+.finder input { width: 100%; height: 42px; padding: 0 12px; font: 500 15px Montserrat, sans-serif; color: var(--navy); background: #fff; border: 1px solid #fff; border-radius: 2px; }
+.finder input:focus { outline: 3px solid var(--cyan); outline-offset: 0; }
+.finder ul { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: 2px; list-style: none; padding: 0; background: #fff; color: var(--navy); border: 1px solid var(--navy); max-height: 340px; overflow-y: auto; }
+.finder li { padding: 8px 12px; cursor: pointer; font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--rule); }
+.finder li:last-child { border-bottom: 0; }
+.finder li small { display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 400; }
+.finder li.on { background: var(--wash); box-shadow: inset 3px 0 0 var(--pink); }
+.finder li.none { color: var(--ink-3); cursor: default; }
+.flagnote { grid-column: 1 / -1; font-size: 13.5px; font-weight: 500; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.5); max-width: 56em; }
+.flagnote b { text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; margin-right: 6px; }
+
+/* report card */
+.cardhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 22px 0 10px; }
+.cardhead h2 { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: 22px; letter-spacing: .01em; }
+.cardhead p { font-size: 12.5px; color: var(--ink-3); }
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--navy); border-left: 1px solid var(--rule); }
+.tile { --sp-p: var(--pink); --sp-u: var(--navy); --bar-p: var(--pink); --bar-u: var(--navy); --muted: var(--ink-3); --up: var(--pink-t); --down: var(--deep);
+  display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 0; min-width: 0;
+  padding: 16px 16px 14px; border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0;
+  background: #fff; color: var(--navy); font: inherit; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.tile:hover { background: var(--wash); }
+.tile:active { background: #e6ecf6; }
+.tile:focus-visible { outline: 3px solid var(--cyan); outline-offset: -3px; }
+.tile[aria-current="true"] { background: var(--navy); color: #fff; --sp-p: #f07ddc; --sp-u: #9fb3cf; --bar-p: #f07ddc; --bar-u: #9fb3cf; --muted: #b9c6da; --up: #f7a8ea; --down: #8fd6ff; }
+.tile .t-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tile .t-top .n { color: var(--muted); font-weight: 600; }
+.tile .big { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: clamp(40px, 4.4vw, 58px); line-height: 1; margin-top: 10px; letter-spacing: -.01em; white-space: nowrap; }
+.tile .big small { font-size: .42em; font-weight: 600; margin-left: 3px; letter-spacing: 0; }
+.tile .lab { font-size: 12.5px; font-weight: 500; line-height: 1.35; margin-top: 4px; min-height: 2.7em; }
+.tile .ver { font-size: 13px; font-weight: 700; margin-top: 10px; line-height: 1.3; }
+.tile .ver.up { color: var(--up); }
+.tile .ver.down { color: var(--down); }
+.tile .ver.same { color: inherit; }
+.tile .sprow { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.tile .sprow span { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.tile .sprow svg { min-width: 0; flex: 1 1 auto; }
+@media (max-width: 520px) { .tile .sprow span { display: none; } }
+.spark { display: block; width: 100%; max-width: 140px; height: 30px; overflow: visible; }
+.spark .sp-p { fill: none; stroke: var(--sp-p); stroke-width: 2; }
+.spark .sp-u { fill: none; stroke: var(--sp-u); stroke-width: 1.25; stroke-dasharray: 3 2.5; }
+.spark .sp-dot { fill: var(--sp-p); }
+.cmp { display: block; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.tile[aria-current="true"] .cmp { border-top-color: rgba(255,255,255,.25); }
+.cmp .cr { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 6px; font-size: 11px; line-height: 1.2; padding: 2px 0; }
+.cmp .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.cmp .cb { height: 6px; position: relative; }
+.cmp .cb i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar-p); }
+.cmp .cr.uk .cb i { background: var(--bar-u); }
+.cmp .cv { font-weight: 600; text-align: right; min-width: 3.2em; }
+.cmp .cap { display: block; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+.tile .open { margin-top: auto; padding-top: 10px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tile[aria-current="true"] .open { color: #fff; }
+
+.tools { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0 0; }
+.btn { font: 600 12.5px Montserrat, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--navy); background: transparent; border: 1px solid var(--navy); border-radius: 2px; padding: 8px 14px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.btn:hover { background: var(--navy); color: #fff; }
+.btn[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+/* detail panels */
+.detail { padding: 30px 0 40px; border-top: 1px solid var(--navy); margin-top: 18px; }
+.detail + .detail { margin-top: 0; }
+.dhead { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: baseline; }
+.dhead .num { font-family: var(--display); font-style: italic; font-weight: 700; font-size: 22px; color: var(--pink-t); }
+.dhead h2 { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: clamp(28px, 3.6vw, 40px); line-height: 1; letter-spacing: -.01em; }
+.answer { font-size: clamp(17px, 1.8vw, 20px); line-height: 1.5; font-weight: 400; max-width: 44em; margin-top: 14px; }
+.answer b { font-weight: 700; }
+.note { font-size: 13px; color: var(--ink-2); max-width: 56em; margin-top: 10px; }
+.hook { margin-top: 14px; padding: 12px 0 12px 14px; border-left: 3px solid var(--pink); font-size: 15px; font-weight: 500; max-width: 50em; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 44px; margin-top: 24px; }
+.charts.one { grid-template-columns: minmax(0, 1fr); }
+figure { min-width: 0; }
+figcaption { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); padding-bottom: 8px; border-bottom: 1px solid var(--navy); margin-bottom: 10px; }
+figure svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 6px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--navy) 0 5px, transparent 5px 8px); }
+.legend i.sq { width: 10px; height: 10px; }
+.multi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; }
+.multi h3 { font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
+.multi .d { font-size: 12px; color: var(--ink-3); }
+
+/* bar lists */
+.blist { list-style: none; padding: 0; }
+.blist li { display: grid; grid-template-columns: minmax(0, 9.5em) 1fr; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
+.blist .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blist .bars { display: grid; gap: 3px; }
+.blist .br { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.blist .br i { display: block; height: 9px; flex: none; }
+.blist .br span { white-space: nowrap; }
+.blist .br.y0 span { color: var(--ink-3); }
+
+/* gauge */
+.gauge text { font: 500 11.5px Montserrat, sans-serif; fill: var(--ink-2); }
+.gauge .big { font: italic 700 30px 'Barlow Condensed', sans-serif; fill: var(--pink-t); }
+
+/* THEN | NOW add-on */
+.addon { margin-top: 34px; padding-top: 16px; border-top: 1px dashed var(--rule); }
+.addon .ah { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.addon .ah h3 { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.addon .ah p { font-size: 12px; color: var(--ink-3); }
+.readout { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 12px; border-top: 1px solid var(--navy); }
+.readout div { padding: 10px 0; transition: opacity .15s ease; }
+.readout div + div { text-align: right; border-left: 1px solid var(--rule); }
+.readout .k { font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; font-size: 22px; line-height: 1; }
+.readout .k small { font-family: Montserrat, sans-serif; font-style: normal; font-weight: 600; font-size: 11px; letter-spacing: .04em; color: var(--ink-3); margin-left: 6px; }
+.readout .then .k { color: var(--navy); }
+.readout .now .k { color: var(--pink-t); }
+.readout ul { list-style: none; padding: 0; margin-top: 6px; font-size: 13px; }
+.readout li b { font-weight: 700; }
+.readout div.dim { opacity: .55; }
+.scene { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; margin-top: 8px; }
+.stage { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
+.stage svg { display: block; width: 100%; height: auto; }
+.handle { position: absolute; top: 0; bottom: 0; width: 44px; margin-left: -22px; display: flex; justify-content: center; outline: none; }
+.handle::before { content: ''; position: absolute; top: 0; bottom: 0; left: 21px; width: 2px; background: var(--navy); }
+.handle .knob { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 2px solid var(--navy); display: grid; place-items: center; font: 700 14px Montserrat, sans-serif; color: var(--navy); transition: background-color .15s ease, color .15s ease; }
+.handle:hover .knob, .stage.drag .knob { background: var(--navy); color: #fff; }
+.handle:focus-visible .knob { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.handle .lbl { position: absolute; top: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+.handle .lbl.l { right: 28px; color: var(--navy); }
+.handle .lbl.r { left: 28px; color: var(--pink-t); }
+.loupe { border: 1px solid var(--navy); background: #fff; }
+.loupe svg { display: block; width: 100%; height: auto; }
+.loupe p { font-size: 11.5px; color: var(--ink-2); padding: 8px 10px; border-top: 1px solid var(--rule); }
+.loupe text { font: 600 11px Montserrat, sans-serif; }
+.scale-note { font-size: 12px; color: var(--ink-3); margin-top: 8px; max-width: 60em; }
+
+/* footer */
+.foot { border-top: 1px solid var(--navy); margin-top: 10px; padding: 26px 0 40px; background: #fff; }
+.foot h2 { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.foot ul { padding-left: 18px; margin-top: 10px; font-size: 13px; color: var(--ink-2); max-width: 60em; }
+.foot li + li { margin-top: 5px; }
+.foot .end { margin-top: 14px; font-size: 13px; }
+.err { padding: 40px 0; color: var(--pink-t); font-weight: 600; }
+
+/* Plot tooltips */
+g[aria-label="tip"] path { fill: var(--navy); stroke: none; }
+g[aria-label="tip"] text { fill: #fff; }
+
+@media (max-width: 1040px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scene { grid-template-columns: 1fr; }
+  .loupe { max-width: 360px; }
+}
+@media (max-width: 720px) {
+  .wrap { padding: 0 16px; }
+  .band .wrap { grid-template-columns: 1fr; }
+  .finder { width: 100%; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid .tile:last-child { grid-column: 1 / -1; }
+  .tile { padding: 12px 12px 12px; }
+  .tile .big { font-size: 40px; }
+  .charts { grid-template-columns: minmax(0, 1fr); }
+  .multi { grid-template-columns: minmax(0, 1fr); }
+  .brand span { font-size: 16px; padding-left: 10px; }
+  .brand img { width: 104px; height: auto; }
+  .demo { font-size: 10px; white-space: normal; text-align: right; max-width: 9em; line-height: 1.2; }
+  .cmp .cr { grid-template-columns: 46px 1fr auto; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@media print {
+  .finder, .tools, .handle, .tile .open { display: none !important; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .detail { display: block !important; break-inside: avoid-page; }
+  .tile[aria-current="true"] { background: #fff; color: var(--navy); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="b-report-card.html" aria-label="Clean Cities, council report card">
+      <img src="../cleancities.svg" alt="Clean Cities" width="131" height="28">
+      <span>Council report card</span>
+    </a>
+    <span class="demo">Demo · not for publication</span>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="placeName">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Cars licensed in</p>
+      <h1 id="placeName">…</h1>
+    </div>
+    <div class="finder">
+      <label for="q">Search any council</label>
+      <input type="search" id="q" placeholder="e.g. Hackney, Leeds, Wales" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qList" aria-autocomplete="list">
+      <ul id="qList" role="listbox" aria-label="Matching councils" hidden></ul>
+    </div>
+    <p class="sub" id="heroSub"></p>
+    <p class="flagnote" id="flagNote" hidden></p>
+  </div>
+</section>
+
+<main class="wrap" id="main">
+  <div class="cardhead">
+    <h2 id="cardTitle">Report card</h2>
+    <p id="cardNote">June 2026 figures compared with the UK average. Lines show 2014 to 2026; dashed line is the UK.</p>
+  </div>
+  <div class="grid" id="grid" role="group" aria-labelledby="cardTitle"></div>
+  <div class="tools">
+    <button type="button" class="btn" id="allBtn" aria-pressed="false">Show all sections</button>
+  </div>
+  <div id="details"></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <h2>About these figures</h2>
+    <ul>
+      <li>DfT licensed vehicle stock (vehicles on the road, not new sales) by the council where the keeper is registered, end of 2014 to June 2026. Custom extract for Clean Cities.</li>
+      <li>Weight is DfT's mass in service: the vehicle ready to drive, with a driver.</li>
+      <li>SUVs are classed by hand from model ranges.</li>
+      <li>Pick-ups are the 11 models in the January 2026 national analysis, counted whether they are licensed as cars or as vans.</li>
+      <li>Sizes use one fixed length, width and height per model from manufacturer specs, so they show the switch to bigger models, not models growing between generations. About 70% of cars are matched so far.</li>
+      <li>Plug-in hybrid CO2 is the official test figure, which understates real-world emissions.</li>
+    </ul>
+    <p class="end"><b>Demo for discussion.</b> Clean Cities analysis of DfT data. Check figures with the data team before quoting.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script>
+(async function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  let D;
+  try { D = await (await fetch('../data/council.json')).json(); }
+  catch (e) { $('grid').innerHTML = '<p class="err">Could not load the data. Serve the site folder and open this page from /proto/.</p>'; return; }
+
+  // ---------- helpers (adapted from council.js) ----------
+  const C = { place: '#d943c0', region: '#18b8c9', uk: '#071e3d', cars: '#0d4f9c', vans: '#d943c0', ev: '#18b8c9', phev: '#d943c0', ice: '#071e3d',
+    bands: ['#cfe5f8', '#7fb6ea', '#d943c0', '#071e3d'], then: '#7fb6ea' };
+  const BAND_NAMES = ['Under 1.5 t', '1.5 to 2 t', '2 to 2.4 t', '2.4 t and over'];
+  const L = D.snapshots.length - 1;
+  const years = D.snapshots.map((s) => { const [y, q] = s.split(' Q'); return new Date(+y, q === '2' ? 5 : 11, 30); });
+  const short = (s) => (s.endsWith('Q2') ? `June ${s.slice(0, 4)}` : `end of ${s.slice(0, 4)}`);
+  const FIRST = short(D.snapshots[0]), LAST = short(D.snapshots[L]);
+  const Y0 = D.snapshots[0].slice(0, 4), Y1 = D.snapshots[L].slice(0, 4);
+  const byName = new Map(D.places.map((p) => [p.name.toLowerCase(), p]));
+  const UK = D.places.find((p) => p.type === 'uk');
+  const fmt = (n) => (n == null || Number.isNaN(n) ? '–' : Math.round(n).toLocaleString('en-GB'));
+  const pct = (n, d = 1) => (n == null ? '–' : `${n.toFixed(d)}%`);
+  const sgn = (n, d = 0) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(d)}`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const title = (g) => g.toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase())
+    .replace(/\b(Bmw|Mg|Byd|Kgm|Vw|Ds|Gwm|Xc\d+|Rx|Nx|Gle|Glc|Gls|Eqc|Id\d|Ev\d|X\d|Q\d|Gv\d+)\b/g, (s) => s.toUpperCase());
+  const FONT = { fontFamily: 'Montserrat, sans-serif', fontSize: '11.5px', color: '#47566f', background: 'transparent' };
+
+  /*FACTS-START*/
+  function facts(p) {
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    const heavyS = (x) => x.bands[2].map((v, i) => (v || 0) + (x.bands[3][i] || 0));
+    const puS = (x) => x.cars.map((_, i) => sum(Object.values(x.pu).map(([c, v]) => c[i] + v[i])));
+    const vanS = (x) => x.cars.map((_, i) => sum(Object.values(x.pu).map(([, v]) => v[i])));
+    const puRateS = (x) => puS(x).map((n, i) => (n / (x.cars[i] + x.lgv[i])) * 10000);
+    const phevShareS = (x) => x.fuel.PHEV.n.map((n, i) => (n / x.cars[i]) * 100);
+    const f = { p };
+    f.mass = p.mass; f.m0 = p.mass[0]; f.m1 = p.mass[L]; f.mUK = UK.mass[L]; f.vsUK = ((f.m1 - f.mUK) / f.mUK) * 100;
+    f.heavyS = heavyS(p); f.heavyUK = heavyS(UK); f.h0 = f.heavyS[0]; f.h1 = f.heavyS[L]; f.hUK = f.heavyUK[L];
+    f.H = p.dim.H; f.H0 = p.dim.H[0]; f.H1 = p.dim.H[L]; f.HUK = UK.dim.H[L];
+    f.dH = f.H1 - f.H0; f.dW = p.dim.W[L] - p.dim.W[0]; f.dL = p.dim.L[L] - p.dim.L[0]; f.cover = p.dim.cover[L];
+    f.puS = puS(p); f.pu0 = f.puS[0]; f.pu1 = f.puS[L]; f.puG = f.pu0 ? ((f.pu1 - f.pu0) / f.pu0) * 100 : null;
+    f.vans1 = vanS(p)[L]; f.vanShare = f.pu1 ? (f.vans1 / f.pu1) * 100 : null;
+    f.puRateS = puRateS(p); f.puRateUKS = puRateS(UK); f.puRate = f.puRateS[L]; f.puRateUK = f.puRateUKS[L];
+    f.ph0 = p.fuel.PHEV.n[0]; f.ph1 = p.fuel.PHEV.n[L]; f.ev1 = p.fuel.BEV.n[L];
+    f.phShareS = phevShareS(p); f.phShareUKS = phevShareS(UK); f.phShare = f.phShareS[L]; f.phShareUK = f.phShareUKS[L];
+    f.fuel = p.fuel;
+    return f;
+  }
+  /*FACTS-END*/
+
+  // ---------- search (pattern from council.js) ----------
+  const list = D.places.filter((p) => p.type !== 'uk');
+  const q = $('q'), ul = $('qList');
+  let hits = [], cur = -1;
+  function showList() {
+    const t = q.value.trim().toLowerCase();
+    hits = t ? list.filter((p) => p.name.toLowerCase().includes(t))
+      .sort((a, b) => a.name.toLowerCase().indexOf(t) - b.name.toLowerCase().indexOf(t) || a.name.localeCompare(b.name)).slice(0, 12) : [];
+    if (t && 'uk'.startsWith(t) || t === 'united kingdom') hits.unshift(UK);
+    cur = hits.length ? 0 : -1;
+    ul.innerHTML = t && !hits.length ? '<li class="none">No council with that name</li>'
+      : hits.map((p, i) => `<li role="option" id="opt${i}" data-i="${i}" class="${i === cur ? 'on' : ''}" aria-selected="${i === cur}">${esc(p.type === 'uk' ? 'United Kingdom' : p.name)}<small>${p.type === 'uk' ? 'Whole country' : p.type === 'region' ? 'Region or nation' : esc(p.region)}</small></li>`).join('');
+    ul.hidden = !t; q.setAttribute('aria-expanded', String(!!t));
+    if (cur >= 0) q.setAttribute('aria-activedescendant', `opt${cur}`); else q.removeAttribute('aria-activedescendant');
+  }
+  function choose(p) { q.value = ''; ul.hidden = true; q.setAttribute('aria-expanded', 'false'); q.blur(); location.hash = p.type === 'uk' ? 'uk' : encodeURIComponent(p.name); }
+  q.addEventListener('input', showList);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!hits.length) return;
+      cur = (cur + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
+      [...ul.children].forEach((li, i) => { li.classList.toggle('on', i === cur); li.setAttribute('aria-selected', String(i === cur)); });
+      q.setAttribute('aria-activedescendant', `opt${cur}`);
+      ul.children[cur]?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && hits[cur]) { e.preventDefault(); choose(hits[cur]); }
+    else if (e.key === 'Escape') { q.value = ''; ul.hidden = true; q.setAttribute('aria-expanded', 'false'); }
+  });
+  ul.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choose(hits[+li.dataset.i]); } });
+  q.addEventListener('blur', () => setTimeout(() => { ul.hidden = true; q.setAttribute('aria-expanded', 'false'); }, 120));
+
+  // ---------- topics ----------
+  const TOPICS = [
+    { key: 'weight', name: 'Weight', q: 'How heavy are cars here?' },
+    { key: 'heavy', name: '2-tonne cars', q: 'Are 2-tonne cars creeping up?' },
+    { key: 'size', name: 'Size', q: 'Are people choosing bigger cars?' },
+    { key: 'pickups', name: 'Pick-ups', q: 'How many pick-ups are there?' },
+    { key: 'phev', name: 'Plug-in hybrids', q: 'Why do plug-in hybrids matter?' },
+  ];
+  let place = null, F = null, active = 'weight', showAll = false;
+  const rendered = new Set();
+
+  // verdict builders
+  function verdict(diff, unitWord, d, sameBelow) {
+    const r = Math.abs(diff).toFixed(d);
+    if (Math.abs(diff) < sameBelow || +r === 0) return { cls: 'same', html: `About the same as the UK average` };
+    return { cls: diff > 0 ? 'up' : 'down', html: `${diff > 0 ? '▲' : '▼'} ${r}${unitWord} ${diff > 0 ? 'above' : 'below'} UK average` };
+  }
+  function since(diff, unit, d) {
+    return { cls: diff > 0 ? 'up' : diff < 0 ? 'down' : 'same', html: `${diff > 0 ? '▲' : diff < 0 ? '▼' : ''} ${sgn(diff, d)}${unit} since ${Y0}` };
+  }
+
+  function spark(a, b, label) {
+    const all = [...a, ...(b || [])].filter((v) => v != null && Number.isFinite(v));
+    const lo = Math.min(...all), hi = Math.max(...all);
+    const W = 140, H = 30, x = (i) => 2 + (i * (W - 6)) / (a.length - 1), y = (v) => (hi === lo ? H / 2 : H - 3 - ((v - lo) / (hi - lo)) * (H - 6));
+    const path = (s) => 'M' + s.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('L');
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>` +
+      `${b ? `<path class="sp-u" vector-effect="non-scaling-stroke" d="${path(b)}"/>` : ''}<path class="sp-p" vector-effect="non-scaling-stroke" d="${path(a)}"/></svg>`;
+  }
+  function cmpBars(rows, cap) {
+    const max = Math.max(...rows.map((r) => r.v)) || 1;
+    return `<span class="cmp">${rows.map((r) => `<span class="cr ${r.uk ? 'uk' : ''}"><span class="cn" title="${esc(r.name)}">${esc(r.name)}</span><span class="cb"><i style="width:${Math.max(1, (r.v / max) * 100).toFixed(1)}%"></i></span><span class="cv">${r.txt}</span></span>`).join('')}<span class="cap">${cap}</span></span>`;
+  }
+
+  function tileHTML(t, i) {
+    const p = place, f = F, isUK = p === UK, nm = isUK ? 'UK' : p.name;
+    let big, unit = '', lab, ver, sp, cmp;
+    if (t.key === 'weight') {
+      big = fmt(f.m1); unit = 'kg'; lab = 'Average car weight';
+      ver = isUK ? since(f.m1 - f.m0, ' kg', 0) : verdict(f.vsUK, '%', 1, 0.05);
+      sp = spark(p.mass, isUK ? null : UK.mass, `Average weight ${Y0} to ${Y1}: ${fmt(f.m0)} kg to ${fmt(f.m1)} kg${isUK ? '' : `; UK ${fmt(UK.mass[0])} to ${fmt(f.mUK)} kg`}`);
+      cmp = cmpBars(isUK ? [{ name: Y0, v: f.m0, txt: fmt(f.m0), uk: true }, { name: Y1, v: f.m1, txt: fmt(f.m1) }]
+        : [{ name: nm, v: f.m1, txt: fmt(f.m1) }, { name: 'UK', v: f.mUK, txt: fmt(f.mUK), uk: true }], `kg, ${LAST}`);
+    } else if (t.key === 'heavy') {
+      big = pct(f.h1); lab = 'of cars weigh 2 tonnes or more';
+      ver = isUK ? since(f.h1 - f.h0, ' points', 1) : verdict(f.h1 - f.hUK, ' points', 1, 0.05);
+      sp = spark(f.heavyS, isUK ? null : f.heavyUK, `Share of cars 2 tonnes or more, ${Y0} to ${Y1}: ${pct(f.h0)} to ${pct(f.h1)}${isUK ? '' : `; UK ${pct(f.heavyUK[0])} to ${pct(f.hUK)}`}`);
+      cmp = cmpBars(isUK ? [{ name: Y0, v: f.h0, txt: pct(f.h0), uk: true }, { name: Y1, v: f.h1, txt: pct(f.h1) }]
+        : [{ name: nm, v: f.h1, txt: pct(f.h1) }, { name: 'UK', v: f.hUK, txt: pct(f.hUK), uk: true }], '% of cars');
+    } else if (t.key === 'size') {
+      big = fmt(f.H1); unit = 'mm'; lab = 'Average height of the models owned';
+      ver = isUK ? since(f.dH, ' mm', 0) : (() => { const d = f.H1 - f.HUK; return d === 0 ? { cls: 'same', html: 'Same as the UK average' } : { cls: d > 0 ? 'up' : 'down', html: `${d > 0 ? '▲' : '▼'} ${Math.abs(d)} mm ${d > 0 ? 'taller' : 'lower'} than UK average` }; })();
+      sp = spark(p.dim.H, isUK ? null : UK.dim.H, `Average model height ${Y0} to ${Y1}: ${fmt(f.H0)} to ${fmt(f.H1)} mm`);
+      cmp = cmpBars(isUK ? [{ name: Y0, v: f.H0, txt: fmt(f.H0), uk: true }, { name: Y1, v: f.H1, txt: fmt(f.H1) }]
+        : [{ name: nm, v: f.H1, txt: fmt(f.H1) }, { name: 'UK', v: f.HUK, txt: fmt(f.HUK), uk: true }], `mm tall · ${sgn(f.dH)} mm since ${Y0}`);
+    } else if (t.key === 'pickups') {
+      big = fmt(f.pu1); lab = 'Pick-ups, licensed as cars or vans';
+      ver = isUK ? since(f.puG ?? 0, '%', 0) : (() => { const d = f.puRateUK ? ((f.puRate - f.puRateUK) / f.puRateUK) * 100 : 0; return verdict(d, '%', 0, 0.5); })();
+      if (!isUK) ver.html += ' rate';
+      sp = spark(f.puRateS, isUK ? null : f.puRateUKS, `Pick-ups per 10,000 cars and vans, ${Y0} to ${Y1}: ${f.puRateS[0].toFixed(0)} to ${f.puRate.toFixed(0)}`);
+      cmp = cmpBars(isUK ? [{ name: Y0, v: f.pu0, txt: fmt(f.pu0), uk: true }, { name: Y1, v: f.pu1, txt: fmt(f.pu1) }]
+        : [{ name: nm, v: f.puRate, txt: f.puRate.toFixed(0) }, { name: 'UK', v: f.puRateUK, txt: f.puRateUK.toFixed(0), uk: true }], isUK ? 'pick-ups' : 'per 10,000 cars and vans');
+    } else {
+      big = fmt(f.ph1); lab = 'Plug-in hybrid cars';
+      ver = isUK ? { cls: 'up', html: `▲ from ${fmt(f.ph0)} in ${Y0}` } : verdict(f.phShare - f.phShareUK, ' points', 1, 0.05);
+      if (!isUK && ver.cls !== 'same') ver.html = ver.html.replace('UK average', 'UK share');
+      sp = spark(f.phShareS, isUK ? null : f.phShareUKS, `Plug-in hybrids as a share of cars, ${Y0} to ${Y1}: ${pct(f.phShareS[0])} to ${pct(f.phShare)}`);
+      cmp = cmpBars(isUK ? [{ name: Y0, v: f.phShareS[0], txt: pct(f.phShareS[0]), uk: true }, { name: Y1, v: f.phShare, txt: pct(f.phShare) }]
+        : [{ name: nm, v: f.phShare, txt: pct(f.phShare) }, { name: 'UK', v: f.phShareUK, txt: pct(f.phShareUK), uk: true }], `% of cars · ${fmt(f.ph0)} in ${Y0}`);
+    }
+    return `<button type="button" class="tile" id="tile-${t.key}" data-key="${t.key}" aria-controls="d-${t.key}" aria-current="${t.key === active}">
+      <span class="t-top"><span>${t.name}</span><span class="n">0${i + 1}</span></span>
+      <span class="big">${big}${unit ? `<small>${unit}</small>` : ''}</span>
+      <span class="lab">${lab}</span>
+      <span class="ver ${ver.cls}">${ver.html}</span>
+      <span class="sprow">${sp}<span>${Y0}–${Y1.slice(2)}</span></span>
+      ${cmp}
+      <span class="open" aria-hidden="true">${t.key === active && !showAll ? 'Showing detail ↓' : 'See detail ↓'}</span>
+    </button>`;
+  }
+
+  // ---------- chart builders ----------
+  const widthOf = (el) => Math.max(240, Math.floor(el.clientWidth || el.parentNode.clientWidth || 320));
+  function legend(items) {
+    const div = document.createElement('div'); div.className = 'legend';
+    div.innerHTML = items.map((s) => `<span><i class="${s.dash ? 'dash' : s.sq ? 'sq' : ''}" style="${s.dash ? '' : `background:${s.color}`}"></i>${esc(s.name)}</span>`).join('');
+    return div;
+  }
+  function lines(el, series, { fmtY, unit = '', height = 240, zero = false, legendOn = true }) {
+    const rows = series.flatMap((s) => s.v.map((v, i) => ({ who: s.name, date: years[i], v, snap: D.snapshots[i] })).filter((r) => r.v != null));
+    const ff = fmtY || ((d) => d.toLocaleString('en-GB'));
+    const chart = Plot.plot({
+      width: widthOf(el), height, marginLeft: 46, marginRight: 10, marginTop: 14, style: FONT,
+      x: { type: 'time', ticks: 4, tickFormat: '%Y', label: null },
+      y: { grid: true, nice: true, zero, label: null, tickFormat: ff, ticks: 5 },
+      marks: [
+        ...series.map((s) => Plot.line(rows.filter((r) => r.who === s.name), { x: 'date', y: 'v', stroke: s.color, strokeWidth: s.main ? 3 : 2, strokeDasharray: s.dash ? '5,4' : null })),
+        Plot.dot(rows.filter((r) => r.who === series[0].name && r.snap === D.snapshots[L]), { x: 'date', y: 'v', fill: series[0].color, r: 4 }),
+        Plot.tip(rows, Plot.pointerX({ x: 'date', y: 'v', title: (d) => `${d.who}, ${short(d.snap)}\n${ff(d.v)}${unit}` })),
+      ],
+    });
+    el.replaceChildren(chart, ...(legendOn ? [legend(series)] : []));
+  }
+  function compare(p, key) {
+    const out = [{ name: p === UK ? 'UK' : p.name, v: key(p), color: C.place, main: true }];
+    const reg = p.type === 'la' && byName.get((p.region || '').toLowerCase());
+    if (reg) out.push({ name: reg.name, v: key(reg), color: C.region });
+    if (p !== UK) out.push({ name: 'UK', v: key(UK), color: C.uk, dash: true });
+    return out;
+  }
+  function gauge(el, v) {
+    const w = Math.min(460, widthOf(el)), h = 86, pad = 14;
+    const e = Math.max(5, Math.ceil(Math.abs(v) + 1));
+    const x = (d) => pad + ((d + e) / (2 * e)) * (w - 2 * pad);
+    const col = v >= 0 ? C.place : C.cars;
+    el.innerHTML = `<svg class="gauge" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${sgn(v, 1)}% compared with the UK average">
+      <text class="big" x="${x(v)}" y="30" text-anchor="${v > e * 0.6 ? 'end' : v < -e * 0.6 ? 'start' : 'middle'}" style="fill:${v >= 0 ? '#b8329f' : C.cars}">${sgn(v, 1)}%</text>
+      <line x1="${pad}" x2="${w - pad}" y1="48" y2="48" stroke="#dfe4ee" stroke-width="8"/>
+      <rect x="${Math.min(x(0), x(v))}" y="44" width="${Math.abs(x(v) - x(0))}" height="8" fill="${col}"><title>${sgn(v, 1)}% vs the UK average</title></rect>
+      <line x1="${x(0)}" x2="${x(0)}" y1="38" y2="58" stroke="${C.uk}" stroke-width="2"/>
+      <text x="${pad}" y="74">−${e}%</text><text x="${x(0)}" y="74" text-anchor="middle">UK average</text><text x="${w - pad}" y="74" text-anchor="end">+${e}%</text>
+    </svg>`;
+  }
+  function bands(el, p) {
+    const who = p === UK ? [p] : [p, UK];
+    const lbl = (w, i) => `${w === UK ? 'UK' : w.name} ${D.snapshots[i].slice(0, 4)}`;
+    const rows = who.flatMap((w) => [0, L].flatMap((i) => p.bands.map((_, b) => ({ row: lbl(w, i), band: BAND_NAMES[b], v: w.bands[b][i] || 0 }))));
+    const width = widthOf(el), small = width < 380;
+    const chart = Plot.plot({
+      width, height: 40 * who.length * 2 + 34, marginLeft: small ? 92 : 128, marginRight: 66, style: FONT,
+      x: { domain: [0, 100], label: null, tickFormat: (d) => `${d}%`, ticks: small ? 3 : 5 },
+      y: { label: null, domain: [...new Set(rows.map((r) => r.row))], padding: 0.28, tickFormat: (d) => (small && d.length > 14 ? d.slice(0, 9) + '… ' + d.slice(-4) : d) },
+      color: { domain: BAND_NAMES, range: C.bands },
+      marks: [
+        Plot.barX(rows, Plot.stackX({ x: 'v', y: 'row', fill: 'band', order: BAND_NAMES })),
+        Plot.text(who.flatMap((w) => [0, L].map((i) => ({ row: lbl(w, i), v: (w.bands[2][i] || 0) + (w.bands[3][i] || 0) }))),
+          { x: 100, y: 'row', text: (d) => `${d.v.toFixed(1)}% 2 t+`, textAnchor: 'start', dx: 6, fill: '#b8329f', fontWeight: 700 }),
+        Plot.tip(rows, Plot.pointer(Plot.stackX({ x: 'v', y: 'row', fill: 'band', order: BAND_NAMES, title: (d) => `${d.row}\n${d.band}: ${d.v.toFixed(1)}% of cars` }))),
+      ],
+    });
+    el.replaceChildren(chart, legend(BAND_NAMES.map((n, i) => ({ name: n, color: C.bands[i], sq: true }))));
+  }
+  function barList(el, items, max, { y0, y1 } = {}) {
+    if (!items.length) { el.innerHTML = '<p class="note">None recorded.</p>'; return; }
+    el.innerHTML = `<ul class="blist">${items.map((r) => `<li><span class="nm" title="${esc(r.name)}">${esc(r.name)}</span><span class="bars">` +
+      (r.a != null ? `<span class="br y0" title="${esc(r.name)}, ${y0}: ${fmt(r.a)}"><i style="width:${((r.a / max) * 70).toFixed(1)}%;background:${C.then}"></i><span>${fmt(r.a)}${y0 ? ` <small>${y0}</small>` : ''}</span></span>` : '') +
+      `<span class="br" title="${esc(r.name)}${y1 ? `, ${y1}` : ''}: ${fmt(r.b)}"><i style="width:${((r.b / max) * 70).toFixed(1)}%;background:${C.place}"></i><span><b>${fmt(r.b)}</b>${y1 ? ` <small>${y1}</small>` : ''}</span></span></span></li>`).join('')}</ul>`;
+  }
+  function pickupBars(el, p) {
+    const rows = D.snapshots.flatMap((s, i) => {
+      let c = 0, v = 0; for (const [cc, vv] of Object.values(p.pu)) { c += cc[i]; v += vv[i]; }
+      const yr = s.endsWith('Q2') ? `${s.slice(2, 4)}*` : s.slice(2, 4);
+      return [{ yr, kind: 'Licensed as vans', n: v, s }, { yr, kind: 'Licensed as cars', n: c, s }];
+    });
+    const chart = Plot.plot({
+      width: widthOf(el), height: 240, marginLeft: 46, marginTop: 14, style: FONT,
+      x: { type: 'band', label: null, padding: 0.18, tickFormat: (d) => `’${d}` },
+      y: { grid: true, label: null, tickFormat: (d) => d.toLocaleString('en-GB'), ticks: 5 },
+      color: { domain: ['Licensed as vans', 'Licensed as cars'], range: [C.vans, C.cars] },
+      marks: [
+        Plot.barY(rows, { x: 'yr', y: 'n', fill: 'kind' }),
+        Plot.tip(rows, Plot.pointerX(Plot.stackY({ x: 'yr', y: 'n', fill: 'kind', title: (d) => `${short(d.s)}\n${d.kind}: ${fmt(d.n)}` }))),
+      ],
+    });
+    el.replaceChildren(chart, legend([{ name: 'Licensed as vans', color: C.vans, sq: true }, { name: 'Licensed as cars', color: C.cars, sq: true }, { name: '* June 2026', color: 'transparent', sq: true }]));
+  }
+  const FUELS = ['Plug-in hybrid', 'Electric', 'Petrol, diesel, hybrid'];
+  const FKEY = { 'Plug-in hybrid': 'PHEV', Electric: 'BEV', 'Petrol, diesel, hybrid': 'ICE' };
+  function fuelBars(el, p, metric) {
+    const who = p === UK ? [UK] : [p, UK];
+    const nm = (w) => (w === UK ? 'UK' : w.name);
+    const rows = who.flatMap((w) => FUELS.map((fu) => ({ who: nm(w), fuel: fu, v: w.fuel[FKEY[fu]][metric] }))).filter((r) => r.v != null);
+    const ff = metric === 'suv' ? (d) => `${Math.round(d)}%` : (d) => `${fmt(d)}`;
+    const chart = Plot.plot({
+      width: widthOf(el), height: 230, marginLeft: 44, marginTop: 20, marginBottom: 28, style: FONT,
+      fx: { label: null, domain: who.map(nm), padding: 0.12, tickFormat: (d) => (d.length > 16 ? d.slice(0, 15) + '…' : d) },
+      x: { axis: null, domain: FUELS, padding: 0.12 },
+      y: { grid: true, label: null, tickFormat: metric === 'suv' ? (d) => `${d}%` : (d) => d.toLocaleString('en-GB'), ticks: 4, ...(metric === 'suv' ? { domain: [0, 100] } : {}) },
+      color: { domain: FUELS, range: [C.phev, C.ev, C.ice] },
+      marks: [
+        Plot.barY(rows, { fx: 'who', x: 'fuel', y: 'v', fill: 'fuel', title: (d) => `${d.who}: ${d.fuel}\n${metric === 'suv' ? `${d.v.toFixed(0)}% are SUVs` : `${fmt(d.v)} kg on average`}`, tip: true }),
+        Plot.text(rows, { fx: 'who', x: 'fuel', y: 'v', text: (d) => ff(d.v), dy: -7, fontWeight: 600, fill: '#071e3d' }),
+        Plot.ruleY([0], { stroke: '#071e3d' }),
+      ],
+    });
+    el.replaceChildren(chart);
+  }
+
+  // ---------- THEN | NOW add-on ----------
+  // Side profile in mm for a reference car 4,300 mm long and 1,500 mm tall; stretched to each year's average L and H.
+  function carPath(Lmm, Hmm, map, r) {
+    const P = (x, y) => map((x * Lmm) / 4300, (y * Hmm) / 1500).map((n) => n.toFixed(2)).join(',');
+    const A = (x, y) => `A${r.toFixed(2)},${r.toFixed(2)} 0 0 0 ${P(x, y)}`;
+    return `M${P(60, 260)} L${P(18, 420)} L${P(28, 860)} Q${P(55, 1190)} ${P(260, 1400)} Q${P(380, 1500)} ${P(640, 1500)} L${P(2250, 1490)} ` +
+      `Q${P(2460, 1482)} ${P(2610, 1350)} L${P(3050, 1010)} Q${P(3160, 955)} ${P(3400, 930)} L${P(4100, 860)} Q${P(4290, 825)} ${P(4300, 640)} ` +
+      `L${P(4292, 340)} Q${P(4282, 260)} ${P(4180, 260)} L${P(3890, 260)} ${A(3110, 260)} L${P(1190, 260)} ${A(410, 260)} Z`;
+  }
+  function glassPath(Lmm, Hmm, map) {
+    const P = (x, y) => map((x * Lmm) / 4300, (y * Hmm) / 1500).map((n) => n.toFixed(2)).join(',');
+    return `M${P(250, 1040)} L${P(300, 1300)} Q${P(380, 1415)} ${P(620, 1420)} L${P(2230, 1412)} Q${P(2400, 1405)} ${P(2520, 1320)} L${P(2930, 1040)} Z`;
+  }
+  let sliderF = 0.5;
+  function addon(el, p, f) {
+    const box = el.querySelector('.stage'), lp = el.querySelector('.loupe');
+    const w = widthOf(box), pad = 10;
+    const L0 = p.dim.L[0], L1 = p.dim.L[L], Hm = Math.max(f.H0, f.H1);
+    const k = (w - 2 * pad) / (Math.max(L0, L1) + 30);     // px per mm, same both ways: to scale
+    const top = 30, ground = top + Hm * k, h = Math.ceil(ground + 26);
+    const mapMain = (x, y) => [pad + x * k, ground - y * k];
+    const wheel = (Lmm) => [800, 3500].map((cx) => `<circle cx="${(pad + (cx * Lmm) / 4300 * k).toFixed(2)}" cy="${(ground - 330 * k).toFixed(2)}" r="${(318 * k).toFixed(2)}" fill="#47566f"/><circle cx="${(pad + (cx * Lmm) / 4300 * k).toFixed(2)}" cy="${(ground - 330 * k).toFixed(2)}" r="${(140 * k).toFixed(2)}" fill="#dfe4ee"/>`).join('');
+    const car = (Lmm, Hmm, fill) => `<path d="${carPath(Lmm, Hmm, mapMain, 390 * k)}" fill="${fill}"/><path d="${glassPath(Lmm, Hmm, mapMain)}" fill="#fff" fill-opacity=".72"/>${wheel(Lmm)}`;
+    // zoom window on the roof: centre 1,400 mm from the rear
+    const lw = 260, lh = 170;
+    const span = Math.abs(f.dH) + 110;              // mm shown vertically in the loupe
+    const z = lh / span;                            // px per mm inside the loupe
+    const zoom = Math.max(1, Math.round(z / k));
+    const cx = 1400, yMid = (f.H0 + f.H1) / 2;
+    const winW = lw / z, winH = lh / z;             // mm window shown in the loupe
+    const rx = pad + (cx - winW / 2) * k, ry = ground - (yMid + winH / 2) * k;
+    box.querySelector('svg')?.remove();
+    box.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="To-scale side outline of the average car in ${esc(p === UK ? 'the UK' : p.name)}: ${fmt(f.H0)} mm tall in ${Y0} and ${fmt(f.H1)} mm in ${Y1}">
+      <defs><clipPath id="clThen"><rect id="clThenR" x="0" y="0" width="${sliderF * w}" height="${h}"/></clipPath>
+      <clipPath id="clNow"><rect id="clNowR" x="${sliderF * w}" y="0" width="${w}" height="${h}"/></clipPath></defs>
+      <g clip-path="url(#clThen)">${car(L0, f.H0, C.uk)}</g>
+      <g clip-path="url(#clNow)">${car(L1, f.H1, C.place)}</g>
+      <line x1="0" x2="${w}" y1="${ground}" y2="${ground}" stroke="#071e3d"/>
+      <line x1="${pad}" x2="${w - pad}" y1="${(ground - f.H0 * k).toFixed(2)}" y2="${(ground - f.H0 * k).toFixed(2)}" stroke="#071e3d" stroke-dasharray="4 3" stroke-width="1"/>
+      <rect x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" width="${(winW * k).toFixed(2)}" height="${(winH * k).toFixed(2)}" fill="none" stroke="#b8329f" stroke-width="1.5"/>
+      <text x="${(rx + winW * k + 5).toFixed(1)}" y="${(ry + 4).toFixed(1)}" font-size="10.5" font-family="Montserrat" font-weight="600" fill="#b8329f">zoom box</text>
+      <text x="${w - pad}" y="${ground + 18}" text-anchor="end" font-size="10.5" font-family="Montserrat" fill="#626f87">1 m = ${(1000 * k).toFixed(0)} px · drawn to scale</text>
+      <line x1="${pad}" x2="${pad + 1000 * k}" y1="${ground + 14}" y2="${ground + 14}" stroke="#626f87"/><line x1="${pad}" x2="${pad}" y1="${ground + 10}" y2="${ground + 18}" stroke="#626f87"/><line x1="${pad + 1000 * k}" x2="${pad + 1000 * k}" y1="${ground + 10}" y2="${ground + 18}" stroke="#626f87"/>
+    </svg>`);
+    // loupe
+    const mapZ = (x, y) => [(x - (cx - winW / 2)) * z, lh - (y - (yMid - winH / 2)) * z];
+    const yz = (mm) => (lh - (mm - (yMid - winH / 2)) * z).toFixed(2);
+    let ticks = '';
+    const t0 = Math.ceil((yMid - winH / 2) / 10) * 10;
+    for (let t = t0; t < yMid + winH / 2; t += 10) ticks += `<line x1="0" x2="${t % 50 === 0 ? 10 : 6}" y1="${yz(t)}" y2="${yz(t)}" stroke="#626f87"/>`;
+    const up = f.dH >= 0, mid = (+yz(f.H0) + +yz(f.H1)) / 2;
+    lp.innerHTML = `<svg viewBox="0 0 ${lw} ${lh}" role="img" aria-label="Zoomed in ${zoom} times on the roof line: ${Math.abs(f.dH)} mm ${up ? 'taller' : 'lower'}">
+      <clipPath id="clLoupe"><rect width="${lw}" height="${lh}"/></clipPath>
+      <g clip-path="url(#clLoupe)">
+        <path d="${carPath(L1, f.H1, mapZ, 390 * z)}" fill="${C.place}" fill-opacity=".9"/>
+        <path d="${carPath(L0, f.H0, mapZ, 390 * z)}" fill="none" stroke="${C.uk}" stroke-width="2" stroke-dasharray="6 4"/>
+        ${ticks}
+        <line x1="${lw - 62}" x2="${lw - 62}" y1="${yz(f.H0)}" y2="${yz(f.H1)}" stroke="#071e3d" stroke-width="1.5"/>
+        <line x1="${lw - 68}" x2="${lw - 56}" y1="${yz(f.H0)}" y2="${yz(f.H0)}" stroke="#071e3d" stroke-width="1.5"/>
+        <line x1="${lw - 68}" x2="${lw - 56}" y1="${yz(f.H1)}" y2="${yz(f.H1)}" stroke="#071e3d" stroke-width="1.5"/>
+        <rect x="${lw - 52}" y="${mid - 10}" width="48" height="20" fill="#fff"/>
+        <text x="${lw - 48}" y="${mid + 4}" fill="#071e3d" font-size="13" font-weight="700">${sgn(f.dH)} mm</text>
+        <text x="14" y="16" fill="#071e3d">${Y0} roof (dashed)</text>
+        <text x="14" y="${lh - 8}" fill="#fff">${Y1} roof</text>
+      </g>
+    </svg><p><b>Zoom ×${zoom}</b> on the roof line (pink box). Ticks every 10 mm. At true scale the change is about ${(Math.abs(f.dH) * k).toFixed(1)} px on this screen.</p>`;
+    placeHandle(el);
+  }
+  function placeHandle(el) {
+    const box = el.querySelector('.stage'), hd = el.querySelector('.handle'), svg = box.querySelector('svg');
+    if (!svg) return;
+    const w = +svg.getAttribute('width');
+    hd.style.left = `${sliderF * 100}%`;
+    hd.setAttribute('aria-valuenow', String(Math.round(sliderF * 100)));
+    hd.setAttribute('aria-valuetext', sliderF > 0.85 ? `Mostly ${Y0}` : sliderF < 0.15 ? `Mostly ${Y1}` : `${Math.round(sliderF * 100)}% ${Y0}, ${Math.round((1 - sliderF) * 100)}% ${Y1}`);
+    svg.querySelector('#clThenR').setAttribute('width', sliderF * w);
+    svg.querySelector('#clNowR').setAttribute('x', sliderF * w);
+    el.querySelector('.readout .then').classList.toggle('dim', sliderF < 0.12);
+    el.querySelector('.readout .now').classList.toggle('dim', sliderF > 0.88);
+  }
+  function wireHandle(el) {
+    const box = el.querySelector('.stage'), hd = el.querySelector('.handle');
+    const setFrom = (clientX) => { const r = box.getBoundingClientRect(); sliderF = Math.min(1, Math.max(0, (clientX - r.left) / r.width)); placeHandle(el); };
+    box.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; box.setPointerCapture(e.pointerId); box.classList.add('drag'); setFrom(e.clientX); hd.focus({ preventScroll: true }); });
+    box.addEventListener('pointermove', (e) => { if (box.hasPointerCapture(e.pointerId)) setFrom(e.clientX); });
+    const end = (e) => { if (box.hasPointerCapture(e.pointerId)) box.releasePointerCapture(e.pointerId); box.classList.remove('drag'); };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    hd.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: -0.02, ArrowDown: -0.02, ArrowRight: 0.02, ArrowUp: 0.02, PageDown: -0.1, PageUp: 0.1 }[e.key];
+      if (step != null) sliderF = Math.min(1, Math.max(0, sliderF + step));
+      else if (e.key === 'Home') sliderF = 0; else if (e.key === 'End') sliderF = 1; else return;
+      e.preventDefault(); placeHandle(el);
+    });
+  }
+
+  // ---------- detail panels ----------
+  function sentence(key) {
+    const p = place, f = F, isUK = p === UK, nm = isUK ? 'the UK' : p.name;
+    if (key === 'weight') {
+      return isUK ? `The average car on UK roads weighs <b>${fmt(f.m1)} kg</b>, up ${fmt(f.m1 - f.m0)} kg from ${fmt(f.m0)} kg at the ${FIRST}.`
+        : `Cars in ${esc(nm)} weigh <b>${fmt(f.m1)} kg</b> on average, <b>${Math.abs(f.vsUK) < 0.05 ? 'about the same as' : `${Math.abs(f.vsUK).toFixed(1)}% ${f.vsUK > 0 ? 'heavier' : 'lighter'} than`}</b> the UK average of ${fmt(f.mUK)} kg. At the ${FIRST} they weighed ${fmt(f.m0)} kg.`;
+    }
+    if (key === 'heavy') {
+      const top = p.heavy.slice(0, 3).map(([g, n]) => `${title(g)} (${fmt(n)})`);
+      return `Cars weighing 2 tonnes or more were <b>${pct(f.h0)}</b> of cars in ${esc(nm)} at the ${FIRST} and are <b>${pct(f.h1)}</b> now${isUK ? '' : ` (UK: ${pct(f.hUK)})`}.` +
+        (top.length ? ` The most common: ${top.length > 1 ? top.slice(0, -1).join(', ') + ' and ' + top.at(-1) : top[0]}.` : '');
+    }
+    if (key === 'size') {
+      const lenTxt = Math.abs(f.dL) <= 5 ? 'length is about the same' : `${Math.abs(f.dL)} mm ${f.dL > 0 ? 'longer' : 'shorter'}`;
+      const hw = f.dH >= 0 ? 'taller' : 'lower';
+      return `People in ${esc(nm)} have switched to ${f.dH >= 0 ? 'taller' : 'lower'}${f.dW > 0 ? ', wider' : ''} models: the average model owned is <b>${Math.abs(f.dH)} mm ${hw}</b> (${fmt(f.H0)} to ${fmt(f.H1)} mm) and ${Math.abs(f.dW)} mm ${f.dW >= 0 ? 'wider' : 'narrower'} than at the ${FIRST}, and ${lenTxt}.`;
+    }
+    if (key === 'pickups') {
+      if (!f.pu1) return `No pick-ups from the national list of 11 models are licensed in ${esc(nm)}.`;
+      return `There are <b>${fmt(f.pu1)} pick-ups</b> in ${esc(nm)}${f.puG == null ? ', up from none' : `, ${f.puG >= 0 ? 'up' : 'down'} <b>${Math.abs(f.puG).toFixed(0)}%</b> from ${fmt(f.pu0)}`} at the ${FIRST}. <b>${Math.round(f.vanShare)}%</b> are licensed as vans, so they don't show up in car figures.`;
+    }
+    const fu = f.fuel, ph = fu.PHEV, ev = fu.BEV, ice = fu.ICE;
+    return `Plug-in hybrids in ${esc(nm)} went from <b>${fmt(f.ph0)} to ${fmt(f.ph1)}</b>. ` +
+      (ph.suv != null ? `<b>${Math.round(ph.suv)}%</b> are SUVs, against ${Math.round(ice.suv)}% of petrol, diesel and hybrid cars (electric cars ${Math.round(ev.suv)}%), ` : '') +
+      (ph.mass != null ? `and they weigh <b>${fmt(ph.mass)} kg</b> on average against ${fmt(ice.mass)} kg.` : '');
+  }
+  function hook() {
+    const fu = F.fuel, ph = fu.PHEV, ev = fu.BEV, ice = fu.ICE;
+    if (ph.co2 == null || ice.co2 == null) return '';
+    const heaviest = ph.mass != null && ph.mass >= Math.max(ev.mass || 0, ice.mass || 0);
+    const suviest = ph.suv != null && ph.suv >= Math.max(ev.suv || 0, ice.suv || 0);
+    const what = heaviest && suviest ? 'they are the heaviest and most SUV-heavy group' : heaviest ? 'they are the heaviest group' : suviest ? 'they are the most SUV-heavy group' : `they are ${ph.mass > ice.mass ? 'heavier' : 'no lighter'} than petrol and diesel cars`;
+    return `Their official CO2 figure is <b>${Math.round(ph.co2)} g/km</b> against ${Math.round(ice.co2)} g/km for petrol, diesel and hybrid cars. So CO2-based parking permits price them as cheap, though ${what}.`;
+  }
+
+  function panelHTML(t, i) {
+    const k = t.key;
+    const fig = (id, cap) => `<figure><figcaption>${cap}</figcaption><div id="${id}"></div></figure>`;
+    let body = '';
+    if (k === 'weight') body = `<div class="charts">${fig('c-wline', 'Average car weight, kg, 2014 to 2026')}${fig('c-wgauge', `Compared with the UK average, ${LAST}`)}</div>`;
+    if (k === 'heavy') body = `<div class="charts">${fig('c-bands', 'Share of cars by weight, 2014 and 2026')}${fig('c-heavy', `Most common cars over 2 tonnes, ${LAST}`)}</div><p class="note">Model counts are of variants weighing 2 tonnes or more.</p>`;
+    if (k === 'size') body = `<div class="charts one"><figure><figcaption>Average size of the models owned, mm: council vs UK</figcaption><div class="multi" id="c-multi"></div></figure></div>
+      <p class="note" id="sizeNote"></p>
+      <div class="addon" id="addon">
+        <div class="ah"><h3>Then | now: the average car, side on</h3><p>Drag the handle, or focus it and use the arrow keys.</p></div>
+        <div class="readout"><div class="then"></div><div class="now"></div></div>
+        <div class="scene">
+          <div class="stage"><div class="handle" role="slider" tabindex="0" aria-label="Compare ${Y0} and ${Y1}: move left to show more ${Y1}, right to show more ${Y0}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span class="lbl l">◀ ${Y0}</span><span class="lbl r">${Y1} ▶</span><span class="knob" aria-hidden="true">‹›</span></div></div>
+          <div class="loupe"></div>
+        </div>
+        <p class="scale-note" id="scaleNote"></p>
+      </div>`;
+    if (k === 'pickups') body = `<div class="charts">${fig('c-pucol', 'Pick-ups licensed each year, as vans and as cars')}${fig('c-pumod', `By model, ${FIRST} and ${LAST}`)}</div>`;
+    if (k === 'phev') body = `<p class="hook" id="phHook"></p><div class="charts">${fig('c-phline', 'Plug-in hybrid and electric cars licensed')}<div class="charts" style="margin-top:0;gap:20px">${fig('c-phsuv', 'Share that are SUVs')}${fig('c-phmass', 'Average weight, kg')}</div></div>
+      <div class="legend" style="margin-top:10px"><span><i class="sq" style="background:${C.phev}"></i>Plug-in hybrid</span><span><i class="sq" style="background:${C.ev}"></i>Electric</span><span><i class="sq" style="background:${C.ice}"></i>Petrol, diesel, hybrid</span><span>June 2026</span></div>`;
+    return `<section class="detail" id="d-${k}" aria-labelledby="h-${k}" ${k === active || showAll ? '' : 'hidden'}>
+      <div class="dhead"><span class="num">0${i + 1}</span><h2 id="h-${k}">${t.q}</h2></div>
+      <p class="answer">${sentence(k)}</p>${body}</section>`;
+  }
+
+  function renderPanel(k) {
+    const p = place, f = F;
+    const sec = $(`d-${k}`);
+    if (!sec || sec.hidden) return;
+    if (k === 'weight') {
+      lines($('c-wline'), compare(p, (x) => x.mass), { unit: ' kg' });
+      if (p === UK) $('c-wgauge').innerHTML = `<p class="note">This is the UK average. Search a council to compare it.</p>`; else gauge($('c-wgauge'), f.vsUK);
+    } else if (k === 'heavy') {
+      bands($('c-bands'), p);
+      barList($('c-heavy'), p.heavy.map(([g, n]) => ({ name: title(g), b: n })), p.heavy[0]?.[1] || 1);
+    } else if (k === 'size') {
+      const m = $('c-multi');
+      m.innerHTML = [['Height', 'H'], ['Width', 'W'], ['Length', 'L']].map(([n, key]) =>
+        `<div><h3>${n}</h3><p class="d">${fmt(p.dim[key][0])} → ${fmt(p.dim[key][L])} mm (${sgn(p.dim[key][L] - p.dim[key][0])})</p><div id="c-dim-${key}"></div></div>`).join('');
+      const single = m.clientWidth < 600;
+      for (const key of ['H', 'W', 'L']) {
+        const series = [{ name: p === UK ? 'UK' : p.name, v: p.dim[key], color: C.place, main: true }];
+        if (p !== UK) series.push({ name: 'UK', v: UK.dim[key], color: C.uk, dash: true });
+        lines($(`c-dim-${key}`), series, { unit: ' mm', height: single ? 160 : 180, legendOn: key === 'L' || single && key === 'H' });
+      }
+      $('sizeNote').textContent = `These use one fixed size per model from manufacturer specs, so they show the switch to bigger models, not each model growing over its generations. ${pct(f.cover, 0)} of cars here are matched to a model size so far.`;
+      const el = $('addon');
+      const ro = (cls, when, mass, H, heavy) => `<span class="k">${cls === 'then' ? 'Then' : 'Now'}<small>${when}</small></span><ul><li><b>${fmt(mass)} kg</b> average weight</li><li><b>${fmt(H)} mm</b> average height</li><li><b>${pct(heavy)}</b> of cars 2 t or more</li></ul>`;
+      el.querySelector('.then').innerHTML = ro('then', FIRST, f.m0, f.H0, f.h0);
+      el.querySelector('.now').innerHTML = ro('now', LAST, f.m1, f.H1, f.h1);
+      addon(el, p, f);
+      $('scaleNote').textContent = `Both outlines are drawn to the same true scale from the average length and height of the models owned (${pct(f.cover, 0)} of cars matched); the body shape is generic. A ${Math.abs(f.dH)} mm change is barely visible at this size, so the box zooms in rather than stretching the car.`;
+    } else if (k === 'pickups') {
+      pickupBars($('c-pucol'), p);
+      const pm = Object.entries(p.pu).map(([n, [c, v]]) => ({ name: n, a: c[0] + v[0], b: c[L] + v[L] })).filter((r) => r.a || r.b).sort((x, y) => y.b - x.b || y.a - x.a);
+      barList($('c-pumod'), pm, Math.max(1, ...pm.flatMap((r) => [r.a, r.b])), { y0: Y0, y1: Y1 });
+    } else if (k === 'phev') {
+      $('phHook').innerHTML = hook(); $('phHook').hidden = !hook();
+      lines($('c-phline'), [{ name: 'Plug-in hybrid', v: p.fuel.PHEV.n, color: C.phev, main: true }, { name: 'Electric', v: p.fuel.BEV.n, color: C.ev }], { zero: true });
+      fuelBars($('c-phsuv'), p, 'suv');
+      fuelBars($('c-phmass'), p, 'mass');
+    }
+    rendered.add(k);
+  }
+
+  function drawTiles() {
+    $('grid').innerHTML = TOPICS.map(tileHTML).join('');
+  }
+  function syncState() {
+    TOPICS.forEach((t) => {
+      const tile = $(`tile-${t.key}`), sec = $(`d-${t.key}`);
+      const on = t.key === active;
+      tile.setAttribute('aria-current', String(on));
+      tile.setAttribute('aria-expanded', String(showAll || on));
+      tile.querySelector('.open').textContent = on && !showAll ? 'Showing detail ↓' : showAll ? 'Jump to detail ↓' : 'See detail ↓';
+      const wasHidden = sec.hidden;
+      sec.hidden = !(showAll || on);
+      if (!sec.hidden && (wasHidden || !rendered.has(t.key))) renderPanel(t.key);
+    });
+    $('allBtn').setAttribute('aria-pressed', String(showAll));
+    $('allBtn').textContent = showAll ? 'Show one section at a time' : 'Show all sections';
+  }
+
+  $('grid').addEventListener('click', (e) => {
+    const tile = e.target.closest('.tile'); if (!tile) return;
+    active = tile.dataset.key; syncState();
+    if (showAll || matchMedia('(max-width: 720px)').matches) $(`d-${active}`).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+  $('allBtn').addEventListener('click', () => { showAll = !showAll; syncState(); });
+
+  function render(p) {
+    place = p; F = facts(p); rendered.clear();
+    const isUK = p === UK, nm = isUK ? 'the UK' : p.name;
+    document.title = `${isUK ? 'UK' : p.name}: council report card | Clean Cities`;
+    $('placeName').textContent = isUK ? 'The UK' : p.name;
+    $('heroSub').textContent = `${fmt(p.cars[L])} cars and ${fmt(p.lgv[L])} vans licensed here in ${LAST}. ` +
+      (isUK ? 'Search a council to compare it with the UK.' : `Compared with the UK average${p.type === 'la' ? `; the weight chart also shows ${p.region}` : ''}.`);
+    $('flagNote').hidden = !p.flag;
+    if (p.flag) $('flagNote').innerHTML = `<b>Check before quoting</b>Cars are counted where the keeper is registered, and in ${esc(p.name)} ${esc(p.flag)}. Its figures may include cars driven elsewhere.`;
+    $('cardTitle').textContent = `Report card: ${isUK ? 'UK' : p.name}`;
+    $('cardNote').textContent = isUK ? `${LAST} figures, with change since the ${FIRST}. Lines show ${Y0} to ${Y1}.`
+      : `${LAST} figures compared with the UK average. Lines show ${Y0} to ${Y1}; dashed line is the UK.`;
+    drawTiles();
+    $('details').innerHTML = TOPICS.map(panelHTML).join('');
+    wireHandle($('addon'));
+    syncState();
+  }
+
+  function route() {
+    const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    const p = want === 'uk' ? UK : byName.get(want) || byName.get('hackney');
+    render(p);
+  }
+  window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+  let rz, lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastW) return; lastW = window.innerWidth;
+    clearTimeout(rz); rz = setTimeout(() => { rendered.clear(); TOPICS.forEach((t) => { if (!$(`d-${t.key}`).hidden) renderPanel(t.key); }); }, 200);
+  });
+  window.addEventListener('beforeprint', () => { if (!showAll) { showAll = true; syncState(); } });
+  route();
+})();
+</script>
+</body>
+</html>

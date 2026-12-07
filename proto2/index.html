@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Council tool prototypes | Clean Cities</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .band { background: var(--grad); color: #fff; padding: 44px 24px 40px; }
+    .col { max-width: 980px; margin: 0 auto; }
+    .band h1 { font-size: clamp(40px, 7vw, 76px); }
+    .band p { margin-top: 14px; max-width: 44em; font-weight: 500; }
+    .qs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 26px; border-top: 1px solid rgba(255,255,255,.45); }
+    .qs div { padding: 12px 16px 0 0; font-size: 13.5px; font-weight: 600; }
+    .qs b { display: block; font: italic 700 22px/1 var(--display); text-transform: uppercase; margin-bottom: 4px; }
+    ol { list-style: none; margin: 0 auto; padding: 0 24px; max-width: 980px; }
+    li { border-bottom: 1px solid var(--rule); }
+    li a { display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 20px; align-items: baseline; padding: 28px 0; text-decoration: none; transition: background-color var(--fast), padding var(--fast); }
+    li a:hover { background: #fff; padding-left: 12px; }
+    .n { font: italic 700 44px/1 var(--display); color: var(--pink-ink); }
+    h2 { font: italic 700 32px/1 var(--display); text-transform: uppercase; }
+    .d { grid-column: 2; color: var(--ink-2); max-width: 46em; }
+    .go { grid-row: 1; grid-column: 3; font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+    footer { max-width: 980px; margin: 0 auto; padding: 28px 24px 48px; font-size: 13px; color: var(--ink-3); }
+    @media (max-width: 640px) { .qs { grid-template-columns: 1fr 1fr; } li a { grid-template-columns: 44px 1fr; } .go { display: none; } .n { font-size: 34px; } }
+  </style>
+</head>
+<body>
+  <header class="cc-top"><img src="../cleancities.svg" alt="Clean Cities" width="131" height="28"><span class="cc-tag">Data to June 2026</span></header>
+  <section class="band"><div class="col">
+    <h1 class="cc-display">Carspreading in your area: three tool prototypes</h1>
+    <p>Search any council, compare it with others and the UK, see the numbers, download them and print a summary. All three are built around the same four questions.</p>
+    <div class="qs">
+      <div><b>1 · Dimensions</b>Length, width, height and weight over time</div>
+      <div><b>2 · Car weight</b>Average vs UK, and the rise of 2-tonne cars</div>
+      <div><b>3 · Pick-ups</b>The 11 models, as cars and as vans</div>
+      <div><b>4 · Plug-in hybrids</b>Growth, and size and weight vs EVs and petrol/diesel</div>
+    </div>
+  </div></section>
+  <ol>
+    <li><a href="d-explorer.html"><span class="n">D</span><h2>Explorer</h2><span class="d">A workspace like Our World in Data: pick a measure, switch between chart, table and map, add councils to compare, scrub through the years.</span><span class="go">Open →</span></a></li>
+    <li><a href="e-profile.html"><span class="n">E</span><h2>Council profile</h2><span class="d">A clean profile page per council, opening with its average car in a parking bay; figure tiles that expand into charts; add councils side by side. Prints best.</span><span class="go">Open →</span></a></li>
+    <li><a href="f-kerbside.html"><span class="n">F</span><h2>Kerbside</h2><span class="d">Your council's cars drawn as a row of parking bays to scale, changing as you move through the years, with small charts and tables underneath.</span><span class="go">Open →</span></a></li>
+  </ol>
+  <footer>Clean Cities analysis of DfT licensed vehicle data. Source: DfT licensed vehicle stock, custom extract for Clean Cities.</footer>
+</body>
+</html>
