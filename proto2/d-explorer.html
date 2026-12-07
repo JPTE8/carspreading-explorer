@@ -1255,7 +1255,7 @@ b { font-weight: 700; }
     $('#legend').innerHTML = leg; $('#legend').hidden = !leg;
     // side panel
     const side = $('#side');
-    const sideKind = st.v === 'map' ? null : m.pic ? 'pic' : m.side === 'heavy' ? 'heavy' : null;
+    const sideKind = st.v === 'map' ? null : m.side === 'heavy' ? 'heavy' : null;
     side.hidden = !sideKind; $('#view').classList.toggle('pic', !!sideKind);
     side.className = `side${sideKind === 'pic' ? ' two' : ''}`;
     if (sideKind === 'pic') side.innerHTML = picturePanel(y);
